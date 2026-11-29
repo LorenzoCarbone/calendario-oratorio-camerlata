@@ -1,0 +1,17 @@
+{
+  "name": "Calendario Oratorio di Camerlata",
+  "short_name": "Oratorio Camerlata",
+  "description": "Calendario occupazione spazi dell'Oratorio di Camerlata",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#C85A32",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,639 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CalendarCheck2,
+  CalendarDays,
+  CalendarRange,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  LayoutGrid,
+  Lock,
+  LogOut,
+  Plus,
+  Search,
+  Settings2,
+  Sun,
+  X,
+} from 'lucide-react';
+import { BookingDetailModal } from './components/BookingDetailModal';
+import { BookingForm, BookingFormInitial } from './components/BookingForm';
+import { DayTimelineView } from './components/DayTimelineView';
+import { LiveStatusStrip } from './components/LiveStatusStrip';
+import { ManagementView } from './components/ManagementView';
+import { MonthView } from './components/MonthView';
+import { OperatorLoginModal } from './components/OperatorLoginModal';
+import { WeekView } from './components/WeekView';
+import { SPACES } from './constants/spaces';
+import { createSeedBookings, DEFAULT_GROUPS } from './data/seedData';
+import { TRANSLATIONS } from './i18n/translations';
+import {
+  Booking,
+  BookingOccurrence,
+  CalendarViewMode,
+  GroupDef,
+  Language,
+  SpaceId,
+  SupabaseConfig,
+} from './types';
+import {
+  addDays,
+  addMonths,
+  formatISODate,
+  formatLongDate,
+  formatMonthYear,
+  getWeekDays,
+  parseISODate,
+} from './utils/dateUtils';
+import {
+  getStoredOperatorPin,
+  getStoredSupabaseConfig,
+  loadAppData,
+  saveAppData,
+  setStoredOperatorPin,
+  setStoredSupabaseConfig,
+} from './utils/storage';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+}
+
+export function App() {
+  const [lang, setLang] = useState<Language>('it');
+  const [viewMode, setViewMode] = useState<CalendarViewMode>('day');
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+
+  const [groups, setGroups] = useState<GroupDef[]>(DEFAULT_GROUPS);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  const [isOperator, setIsOperator] = useState(false);
+  const [operatorPin, setOperatorPin] = useState<string>(() => getStoredOperatorPin());
+  const [showOperatorLogin, setShowOperatorLogin] = useState(false);
+  const [supabaseConfig, setSupabaseConfig] = useState<SupabaseConfig | null>(() =>
+    getStoredSupabaseConfig()
+  );
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [spaceFilter, setSpaceFilter] = useState<SpaceId | 'all'>('all');
+  const [groupFilter, setGroupFilter] = useState<string>('all');
+
+  const [detailOccurrence, setDetailOccurrence] = useState<BookingOccurrence | null>(null);
+  const [formModalInitial, setFormModalInitial] = useState<BookingFormInitial | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    loadAppData().then((data) => {
+      setGroups(data.groups);
+      setBookings(data.bookings);
+      if (data.operatorPin) setOperatorPin(data.operatorPin);
+      setLoaded(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    saveAppData({ groups, bookings, operatorPin });
+  }, [groups, bookings, operatorPin, loaded]);
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const timer = window.setTimeout(() => setToastMsg(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toastMsg]);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const groupMap = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
+
+  const filteredBookings = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return bookings.filter((b) => {
+      if (spaceFilter !== 'all' && !b.spaceIds.includes(spaceFilter)) return false;
+      if (groupFilter !== 'all' && b.groupId !== groupFilter) return false;
+      if (q) {
+        const grpName = groupMap.get(b.groupId)?.name.toLowerCase() ?? '';
+        const match =
+          b.title.toLowerCase().includes(q) ||
+          grpName.includes(q) ||
+          (b.contactName ?? '').toLowerCase().includes(q) ||
+          (b.notes ?? '').toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [bookings, spaceFilter, groupFilter, searchQuery, groupMap]);
+
+  const selectedDateIso = formatISODate(selectedDate);
+
+  const handleNavigate = (dir: -1 | 1) => {
+    if (viewMode === 'day') {
+      setSelectedDate((d) => addDays(d, dir));
+    } else if (viewMode === 'week') {
+      setSelectedDate((d) => addDays(d, dir * 7));
+    } else if (viewMode === 'month') {
+      setSelectedDate((d) => addMonths(d, dir));
+    }
+  };
+
+  const handleGoToToday = () => {
+    setSelectedDate(new Date());
+    setViewMode('day');
+  };
+
+  const handleSaveBooking = (item: Booking, isEdit: boolean) => {
+    if (isEdit) {
+      setBookings((prev) => prev.map((b) => (b.id === item.id ? item : b)));
+    } else {
+      setBookings((prev) => [...prev, item]);
+    }
+    setFormModalInitial(null);
+    setToastMsg(t.manage.savedToast);
+  };
+
+  const handleDeleteBooking = (id: string) => {
+    setBookings((prev) => prev.filter((b) => b.id !== id));
+    setDetailOccurrence(null);
+    setToastMsg(t.manage.deletedToast);
+  };
+
+  const handleQuickSlotClick = (spaceId: SpaceId, startHour: number) => {
+    if (!isOperator) return;
+    const start = `${String(startHour).padStart(2, '0')}:00`;
+    const end = `${String(Math.min(23, startHour + 2)).padStart(2, '0')}:00`;
+    setFormModalInitial({
+      date: selectedDateIso,
+      startTime: start,
+      endTime: end,
+      spaceIds: [spaceId],
+    });
+  };
+
+  const handleExportJson = () => {
+    const payload = JSON.stringify({ groups, bookings, exportedAt: new Date().toISOString() }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `oratorio-camerlata-${formatISODate(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed.groups) && Array.isArray(parsed.bookings)) {
+        setGroups(parsed.groups);
+        setBookings(parsed.bookings);
+        setToastMsg(t.manage.importedToast);
+      } else {
+        setToastMsg(t.manage.importErrorToast);
+      }
+    } catch {
+      setToastMsg(t.manage.importErrorToast);
+    }
+  };
+
+  const handleResetDemo = () => {
+    setGroups(DEFAULT_GROUPS);
+    setBookings(createSeedBookings());
+    setToastMsg(t.manage.savedToast);
+  };
+
+  const handleUpdatePin = (newPin: string) => {
+    setOperatorPin(newPin);
+    setStoredOperatorPin(newPin);
+    setToastMsg(t.operator.pinSavedToast);
+  };
+
+  const handleSaveSupabase = async (cfg: SupabaseConfig | null) => {
+    setStoredSupabaseConfig(cfg);
+    setSupabaseConfig(cfg);
+    if (cfg) {
+      const data = await loadAppData();
+      setGroups(data.groups);
+      setBookings(data.bookings);
+      setToastMsg(t.manage.supabaseConnected);
+    }
+  };
+
+  const renderDateHeading = () => {
+    if (viewMode === 'day') {
+      return formatLongDate(selectedDateIso, lang);
+    }
+    if (viewMode === 'week') {
+      const days = getWeekDays(selectedDate);
+      const first = days[0];
+      const last = days[6];
+      const fmt = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}`;
+      return `${fmt(first)} – ${fmt(last)} · ${formatMonthYear(selectedDate, lang)}`;
+    }
+    return formatMonthYear(selectedDate, lang);
+  };
+
+  return (
+    <div className="app-shell">
+      <header className="top-header">
+        <div className="top-header-inner">
+          <div className="brand-block">
+            <div className="brand-emblem">
+              <Sun size={22} strokeWidth={2.2} />
+            </div>
+            <div>
+              <h1 className="brand-title">{t.appTitle}</h1>
+              <div className="brand-subtitle-row">
+                <span className="brand-subtitle">{t.appSubtitle}</span>
+                <span className="community-pill">{t.communityBadge}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="header-controls">
+            <nav className="nav-tabs desktop-nav-tabs" aria-label="Views">
+              <button
+                type="button"
+                className={`nav-tab ${viewMode === 'day' ? 'active' : ''}`}
+                onClick={() => setViewMode('day')}
+              >
+                <CalendarDays size={15} />
+                {t.nav.day}
+              </button>
+              <button
+                type="button"
+                className={`nav-tab ${viewMode === 'week' ? 'active' : ''}`}
+                onClick={() => setViewMode('week')}
+              >
+                <CalendarRange size={15} />
+                {t.nav.week}
+              </button>
+              <button
+                type="button"
+                className={`nav-tab ${viewMode === 'month' ? 'active' : ''}`}
+                onClick={() => setViewMode('month')}
+              >
+                <LayoutGrid size={15} />
+                {t.nav.month}
+              </button>
+              {isOperator && (
+                <button
+                  type="button"
+                  className={`nav-tab ${viewMode === 'manage' ? 'active' : ''}`}
+                  onClick={() => setViewMode('manage')}
+                >
+                  <Settings2 size={15} />
+                  {t.nav.manage}
+                </button>
+              )}
+            </nav>
+
+            <div className="lang-switcher" aria-label="Language">
+              {(['it', 'en', 'fr'] as Language[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  className={`lang-btn ${lang === code ? 'active' : ''}`}
+                  onClick={() => setLang(code)}
+                >
+                  {code.toUpperCase()}
+                </button>
+              ))}
+            </div>
+
+            {installPrompt && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => installPrompt.prompt()}
+              >
+                <Download size={15} />
+                {t.actions.installApp}
+              </button>
+            )}
+
+            {!isOperator ? (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowOperatorLogin(true)}
+              >
+                <Lock size={14} />
+                {t.actions.operatorLogin}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() =>
+                    setFormModalInitial({
+                      date: selectedDateIso,
+                      startTime: '16:00',
+                      endTime: '18:00',
+                      spaceIds: spaceFilter !== 'all' ? [spaceFilter] : ['salone-grande'],
+                    })
+                  }
+                >
+                  <Plus size={16} />
+                  {t.actions.newBooking}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => {
+                    setIsOperator(false);
+                    if (viewMode === 'manage') setViewMode('day');
+                  }}
+                  title={t.actions.operatorLogout}
+                >
+                  <LogOut size={15} />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="main-container">
+        {viewMode !== 'manage' && (
+          <>
+            <LiveStatusStrip
+              t={t}
+              lang={lang}
+              viewMode={viewMode}
+              selectedDateIso={selectedDateIso}
+              bookings={bookings}
+              groups={groups}
+              selectedSpaceFilter={spaceFilter}
+              onSelectSpaceFilter={setSpaceFilter}
+            />
+
+            <div className="calendar-toolbar">
+              <div className="date-nav-group">
+                <div className="date-nav-arrows">
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => handleNavigate(-1)}
+                    aria-label="Previous"
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: '0.82rem', padding: '4px 10px' }}
+                    onClick={handleGoToToday}
+                  >
+                    <CalendarCheck2 size={14} />
+                    {t.actions.goToToday}
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => handleNavigate(1)}
+                    aria-label="Next"
+                  >
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+
+                <h2 className="current-date-heading">{renderDateHeading()}</h2>
+              </div>
+
+              <div className="filter-bar">
+                <div className="search-input-wrap">
+                  <Search size={15} />
+                  <input
+                    type="text"
+                    className="input-pill"
+                    placeholder={t.filters.searchPlaceholder}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+
+                <select
+                  className="select-pill"
+                  value={spaceFilter}
+                  onChange={(e) => setSpaceFilter(e.target.value as SpaceId | 'all')}
+                >
+                  <option value="all">{t.filters.allSpaces}</option>
+                  {SPACES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.parentGroup ? `${t.aulaStudioGroup} · ${t.spaces[s.id].name}` : t.spaces[s.id].name}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="select-pill"
+                  value={groupFilter}
+                  onChange={(e) => setGroupFilter(e.target.value)}
+                >
+                  <option value="all">{t.filters.allGroups}</option>
+                  {groups.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+
+                {(searchQuery || spaceFilter !== 'all' || groupFilter !== 'all') && (
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSpaceFilter('all');
+                      setGroupFilter('all');
+                    }}
+                  >
+                    {t.actions.clearFilters}
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {viewMode === 'day' && (
+          <DayTimelineView
+            t={t}
+            dateIso={selectedDateIso}
+            bookings={filteredBookings}
+            groups={groups}
+            selectedSpaceFilter={spaceFilter}
+            isOperator={isOperator}
+            onSelectBooking={setDetailOccurrence}
+            onQuickSlotClick={handleQuickSlotClick}
+          />
+        )}
+
+        {viewMode === 'week' && (
+          <WeekView
+            t={t}
+            lang={lang}
+            anchorDate={selectedDate}
+            bookings={filteredBookings}
+            groups={groups}
+            onSelectDay={(iso) => {
+              setSelectedDate(parseISODate(iso));
+              setViewMode('day');
+            }}
+            onSelectBooking={setDetailOccurrence}
+          />
+        )}
+
+        {viewMode === 'month' && (
+          <MonthView
+            t={t}
+            lang={lang}
+            anchorDate={selectedDate}
+            bookings={filteredBookings}
+            groups={groups}
+            onSelectDay={(iso) => {
+              setSelectedDate(parseISODate(iso));
+              setViewMode('day');
+            }}
+            onSelectBooking={setDetailOccurrence}
+          />
+        )}
+
+        {viewMode === 'manage' && isOperator && (
+          <ManagementView
+            t={t}
+            lang={lang}
+            bookings={bookings}
+            groups={groups}
+            operatorPin={operatorPin}
+            supabaseConfig={supabaseConfig}
+            onUpdatePin={handleUpdatePin}
+            onSaveSupabase={handleSaveSupabase}
+            onDeleteBooking={handleDeleteBooking}
+            onEditBookingModal={(b) => setFormModalInitial(b)}
+            onAddGroup={(g) => setGroups((prev) => [...prev, g])}
+            onDeleteGroup={(id) => setGroups((prev) => prev.filter((g) => g.id !== id))}
+            onExportJson={handleExportJson}
+            onImportJson={handleImportJson}
+            onResetDemo={handleResetDemo}
+          />
+        )}
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className={`mobile-bottom-btn ${viewMode === 'day' ? 'active' : ''}`}
+          onClick={() => setViewMode('day')}
+        >
+          <CalendarDays size={18} />
+          <span>{t.nav.day}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-bottom-btn ${viewMode === 'week' ? 'active' : ''}`}
+          onClick={() => setViewMode('week')}
+        >
+          <CalendarRange size={18} />
+          <span>{t.nav.week}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-bottom-btn ${viewMode === 'month' ? 'active' : ''}`}
+          onClick={() => setViewMode('month')}
+        >
+          <LayoutGrid size={18} />
+          <span>{t.nav.month}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-bottom-btn ${viewMode === 'manage' ? 'active' : ''}`}
+          onClick={() => {
+            if (isOperator) {
+              setViewMode('manage');
+            } else {
+              setShowOperatorLogin(true);
+            }
+          }}
+        >
+          {isOperator ? <Settings2 size={18} /> : <Lock size={18} />}
+          <span>{t.nav.manage}</span>
+        </button>
+      </nav>
+
+      {detailOccurrence && (
+        <BookingDetailModal
+          t={t}
+          lang={lang}
+          booking={detailOccurrence}
+          displayDate={detailOccurrence.occurrenceDate}
+          group={groupMap.get(detailOccurrence.groupId)}
+          isOperator={isOperator}
+          onClose={() => setDetailOccurrence(null)}
+          onEdit={(b) => {
+            setDetailOccurrence(null);
+            setFormModalInitial(b);
+          }}
+          onDelete={handleDeleteBooking}
+        />
+      )}
+
+      {formModalInitial && isOperator && (
+        <div className="modal-backdrop" onClick={() => setFormModalInitial(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.3rem' }}>
+                {formModalInitial.id ? t.form.editTitle : t.form.createTitle}
+              </h2>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setFormModalInitial(null)}
+                aria-label={t.actions.close}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <BookingForm
+              t={t}
+              groups={groups}
+              existingBookings={bookings}
+              initial={formModalInitial}
+              onAddGroup={(g) => setGroups((prev) => [...prev, g])}
+              onSave={handleSaveBooking}
+              onCancel={() => setFormModalInitial(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {showOperatorLogin && (
+        <OperatorLoginModal
+          t={t}
+          expectedPin={operatorPin}
+          onSuccess={() => {
+            setIsOperator(true);
+            setShowOperatorLogin(false);
+          }}
+          onClose={() => setShowOperatorLogin(false)}
+        />
+      )}
+
+      {toastMsg && <div className="toast-banner">{toastMsg}</div>}
+    </div>
+  );
+}
+
+export default App;
