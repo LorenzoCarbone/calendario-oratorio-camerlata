@@ -1,6 +1,6 @@
 import { Booking, GroupDef, SupabaseConfig } from '../types';
 import { createSeedBookings, DEFAULT_GROUPS } from '../data/seedData';
-import { fetchSupabaseState, pushSupabaseState } from './supabaseSync';
+import { DEFAULT_SUPABASE_CONFIG, fetchSupabaseState, pushSupabaseState } from './supabaseSync';
 
 const STORAGE_KEY = 'oratorio_camerlata_data_v1';
 const SUPABASE_CFG_KEY = 'oratorio_camerlata_supabase_v1';
@@ -22,7 +22,7 @@ export function getStoredSupabaseConfig(): SupabaseConfig | null {
   } catch {
     // ignore
   }
-  return null;
+  return DEFAULT_SUPABASE_CONFIG;
 }
 
 export function setStoredSupabaseConfig(config: SupabaseConfig | null): void {

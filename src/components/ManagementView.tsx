@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
   Cloud,
-  Copy,
   Download,
   Edit3,
   KeyRound,
@@ -14,7 +13,6 @@ import {
 import { Translations } from '../i18n/translations';
 import { Booking, GroupDef, Language, SupabaseConfig } from '../types';
 import { formatLongDate, timeToMinutes } from '../utils/dateUtils';
-import { SUPABASE_SQL_SETUP } from '../utils/supabaseSync';
 
 interface ManagementViewProps {
   t: Translations;
@@ -71,7 +69,6 @@ export const ManagementView: React.FC<ManagementViewProps> = ({
   const [pinInput, setPinInput] = useState(operatorPin);
   const [sbUrl, setSbUrl] = useState(supabaseConfig?.url ?? '');
   const [sbKey, setSbKey] = useState(supabaseConfig?.anonKey ?? '');
-  const [sqlCopied, setSqlCopied] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const groupMap = new Map(groups.map((g) => [g.id, g]));
@@ -106,16 +103,6 @@ export const ManagementView: React.FC<ManagementViewProps> = ({
     if (window.confirm(t.manage.confirmDeleteGroup)) {
       setGroupError(null);
       onDeleteGroup(id);
-    }
-  };
-
-  const handleCopySql = async () => {
-    try {
-      await navigator.clipboard.writeText(SUPABASE_SQL_SETUP);
-      setSqlCopied(true);
-      setTimeout(() => setSqlCopied(false), 2500);
-    } catch {
-      // ignore
     }
   };
 
@@ -416,10 +403,6 @@ export const ManagementView: React.FC<ManagementViewProps> = ({
                     {t.manage.supabaseDisconnect}
                   </button>
                 )}
-                <button type="button" className="btn-secondary" onClick={handleCopySql}>
-                  <Copy size={14} />
-                  {sqlCopied ? t.manage.supabaseCopied : t.manage.supabaseCopySql}
-                </button>
               </div>
             </div>
           </div>

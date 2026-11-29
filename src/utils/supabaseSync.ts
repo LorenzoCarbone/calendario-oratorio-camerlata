@@ -1,23 +1,9 @@
 import { Booking, GroupDef, SupabaseConfig } from '../types';
 
-export const SUPABASE_SQL_SETUP = `-- Esegui questo script nell'SQL Editor del tuo progetto Supabase condiviso
--- La tabella ha il prefisso "oratorio_camerlata_" per non interferire con le altre tue app
-create table if not exists oratorio_camerlata_state (
-  id text primary key,
-  groups jsonb not null default '[]'::jsonb,
-  bookings jsonb not null default '[]'::jsonb,
-  operator_pin text not null default 'camerlata',
-  updated_at timestamptz not null default now()
-);
-
-alter table oratorio_camerlata_state enable row level security;
-
-create policy "Lettura e scrittura oratorio_camerlata"
-  on oratorio_camerlata_state
-  for all
-  using (true)
-  with check (true);
-`;
+export const DEFAULT_SUPABASE_CONFIG: SupabaseConfig = {
+  url: 'https://dxyyqmqytdularzhgjuy.supabase.co',
+  anonKey: 'sb_publishable_xFp8eSiAK1T8iUIVS3UtwQ_nE2VtItq',
+};
 
 export interface RemoteState {
   groups: GroupDef[];
@@ -27,12 +13,15 @@ export interface RemoteState {
 
 export async function fetchSupabaseState(config: SupabaseConfig): Promise<RemoteState | null> {
   const base = config.url.replace(/\/+$/, '');
-  const res = await fetch(`${base}/rest/v1/oratorio_camerlata_state?id=eq.main&select=groups,bookings,operator_pin`, {
-    headers: {
-      apikey: config.anonKey,
-      Authorization: `Bearer ${config.anonKey}`,
-    },
-  });
+  const res = await fetch(
+    `${base}/rest/v1/oratorio_camerlata_state?id=eq.main&select=groups,bookings,operator_pin`,
+    {
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+      },
+    }
+  );
   if (!res.ok) {
     throw new Error(`Supabase GET failed: ${res.status}`);
   }
