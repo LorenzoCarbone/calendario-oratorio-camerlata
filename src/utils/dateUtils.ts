@@ -4,6 +4,11 @@ const LOCALE_MAP: Record<Language, string> = {
   it: 'it-IT',
   en: 'en-GB',
   fr: 'fr-FR',
+  es: 'es-ES',
+  fil: 'fil-PH',
+  si: 'si-LK',
+  tr: 'tr-TR',
+  ar: 'ar-SA',
 };
 
 export function formatISODate(date: Date): string {

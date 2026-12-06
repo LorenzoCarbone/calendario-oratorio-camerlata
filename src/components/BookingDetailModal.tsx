@@ -121,6 +121,12 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               <strong>{t.labels.notes}:</strong> {booking.notes}
             </div>
           )}
+
+          {booking.createdBy && (
+            <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+              {t.operator.createdByLabel}: <strong>{booking.createdBy}</strong>
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', justifyContent: isOperator ? 'space-between' : 'flex-end', marginTop: 22, gap: 10 }}>

@@ -1,10 +1,35 @@
 import { Booking, GroupDef, SupabaseConfig } from '../types';
+import { normalizeSpaceIds } from '../constants/spaces';
 import { createSeedBookings, DEFAULT_GROUPS } from '../data/seedData';
 import { DEFAULT_SUPABASE_CONFIG, fetchSupabaseState, pushSupabaseState } from './supabaseSync';
 
 const STORAGE_KEY = 'oratorio_camerlata_data_v1';
 const SUPABASE_CFG_KEY = 'oratorio_camerlata_supabase_v1';
 const OPERATOR_PIN_KEY = 'oratorio_camerlata_pin_v1';
+const OPERATOR_NAME_KEY = 'oratorio_camerlata_operator_name_v1';
+
+export function getStoredOperatorName(): string {
+  try {
+    return localStorage.getItem(OPERATOR_NAME_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredOperatorName(name: string): void {
+  try {
+    localStorage.setItem(OPERATOR_NAME_KEY, name);
+  } catch {
+    // ignore
+  }
+}
+
+function migrateBookings(bookings: Booking[]): Booking[] {
+  return bookings.map((b) => ({
+    ...b,
+    spaceIds: normalizeSpaceIds(b.spaceIds as unknown as string[]),
+  }));
+}
 
 export interface AppDataPayload {
   groups: GroupDef[];
@@ -59,9 +84,10 @@ export async function loadAppData(): Promise<AppDataPayload> {
     try {
       const remote = await fetchSupabaseState(sbConfig);
       if (remote) {
-        saveToLocalStorage(remote);
-        if (remote.operatorPin) setStoredOperatorPin(remote.operatorPin);
-        return remote;
+        const migrated = { ...remote, bookings: migrateBookings(remote.bookings) };
+        saveToLocalStorage(migrated);
+        if (migrated.operatorPin) setStoredOperatorPin(migrated.operatorPin);
+        return migrated;
       }
       // Initialize remote if empty
       const local = readFromLocalStorage() ?? {
@@ -98,7 +124,7 @@ export async function loadAppData(): Promise<AppDataPayload> {
   }
 
   const local = readFromLocalStorage();
-  if (local) return { ...local, operatorPin: getStoredOperatorPin() };
+  if (local) return { ...local, bookings: migrateBookings(local.bookings), operatorPin: getStoredOperatorPin() };
 
   const seeded = { groups: DEFAULT_GROUPS, bookings: createSeedBookings() };
   saveToLocalStorage(seeded);

@@ -65,23 +65,13 @@ export const DayTimelineView: React.FC<DayTimelineViewProps> = ({
 
               return (
                 <div key={space.id} className="timeline-space-row">
-                  <div
-                    className={`timeline-space-label ${space.parentGroup ? 'is-subspace' : ''}`}
-                  >
+                  <div className="timeline-space-label">
                     <div className="space-label-main">
                       <SpaceIcon iconName={space.iconName} size={16} color={space.accentColor} />
                       <span>{spaceInfo.name}</span>
                     </div>
                     <div className="space-label-meta">
                       <span>{spaceInfo.area}</span>
-                      {space.capacity && (
-                        <>
-                          <span>·</span>
-                          <span>
-                            {space.capacity} {t.labels.people}
-                          </span>
-                        </>
-                      )}
                     </div>
                   </div>
 
@@ -150,9 +140,7 @@ export const DayTimelineView: React.FC<DayTimelineViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <SpaceIcon iconName={space.iconName} size={17} color={space.accentColor} />
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                      {space.parentGroup ? `${t.aulaStudioGroup} · ${spaceInfo.name}` : spaceInfo.name}
-                    </div>
+                    <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{spaceInfo.name}</div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>{spaceInfo.area}</div>
                   </div>
                 </div>
@@ -292,6 +280,12 @@ export const DayTimelineView: React.FC<DayTimelineViewProps> = ({
                 {b.notes && (
                   <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', fontStyle: 'italic' }}>
                     {b.notes}
+                  </div>
+                )}
+
+                {b.createdBy && (
+                  <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+                    {t.operator.createdByLabel}: <strong>{b.createdBy}</strong>
                   </div>
                 )}
               </div>

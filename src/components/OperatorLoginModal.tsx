@@ -1,31 +1,38 @@
 import React, { useState } from 'react';
-import { KeyRound, Lock, X } from 'lucide-react';
+import { KeyRound, Lock, UserCheck, X } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 
 interface OperatorLoginModalProps {
   t: Translations;
   expectedPin: string;
-  onSuccess: () => void;
+  initialName?: string;
+  onSuccess: (operatorName: string) => void;
   onClose: () => void;
 }
 
 export const OperatorLoginModal: React.FC<OperatorLoginModalProps> = ({
   t,
   expectedPin,
+  initialName = '',
   onSuccess,
   onClose,
 }) => {
+  const [name, setName] = useState(initialName);
   const [pin, setPin] = useState('');
-  const [error, setError] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin.trim() === expectedPin) {
-      setError(false);
-      onSuccess();
-    } else {
-      setError(true);
+    if (!name.trim()) {
+      setErrorMsg(t.operator.nameError);
+      return;
     }
+    if (pin.trim() !== expectedPin) {
+      setErrorMsg(t.operator.pinError);
+      return;
+    }
+    setErrorMsg(null);
+    onSuccess(name.trim());
   };
 
   return (
@@ -61,23 +68,41 @@ export const OperatorLoginModal: React.FC<OperatorLoginModalProps> = ({
 
         <form onSubmit={handleSubmit} className="form-grid">
           <div>
+            <label className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <UserCheck size={13} />
+              {t.operator.nameLabel}
+            </label>
+            <input
+              type="text"
+              className="field-input"
+              autoFocus={!initialName}
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setErrorMsg(null);
+              }}
+              placeholder={t.operator.namePlaceholder}
+            />
+          </div>
+
+          <div>
             <label className="field-label">{t.operator.pinLabel}</label>
             <input
               type="password"
               className="field-input"
-              autoFocus
+              autoFocus={Boolean(initialName)}
               value={pin}
               onChange={(e) => {
                 setPin(e.target.value);
-                setError(false);
+                setErrorMsg(null);
               }}
               placeholder={t.operator.pinPlaceholder}
             />
           </div>
 
-          {error && (
+          {errorMsg && (
             <div style={{ color: 'var(--danger)', fontSize: '0.84rem', fontWeight: 600 }}>
-              {t.operator.pinError}
+              {errorMsg}
             </div>
           )}
 

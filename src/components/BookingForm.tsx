@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Check, Plus, Repeat } from 'lucide-react';
-import { AULA_STUDIO_IDS, SPACES } from '../constants/spaces';
+import { SPACES } from '../constants/spaces';
 import { Translations } from '../i18n/translations';
 import {
   Booking,
@@ -25,12 +25,14 @@ export interface BookingFormInitial {
   contactPhone?: string;
   notes?: string;
   recurrence?: RecurrenceRule;
+  createdBy?: string;
 }
 
 interface BookingFormProps {
   t: Translations;
   groups: GroupDef[];
   existingBookings: Booking[];
+  operatorName: string;
   initial?: BookingFormInitial;
   onAddGroup: (group: GroupDef) => void;
   onSave: (booking: Booking, isEdit: boolean) => void;
@@ -43,6 +45,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   t,
   groups,
   existingBookings,
+  operatorName,
   initial,
   onAddGroup,
   onSave,
@@ -111,16 +114,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
   const toggleSpace = (id: SpaceId) => {
     setSpaceIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-
-  const allAuleSelected = AULA_STUDIO_IDS.every((id) => spaceIds.includes(id));
-
-  const toggleAllAule = () => {
-    if (allAuleSelected) {
-      setSpaceIds((prev) => prev.filter((id) => !AULA_STUDIO_IDS.includes(id)));
-    } else {
-      setSpaceIds((prev) => Array.from(new Set([...prev, ...AULA_STUDIO_IDS])));
-    }
   };
 
   const selectAllSpaces = () => {
@@ -205,6 +198,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       contactPhone: contactPhone.trim() || undefined,
       notes: notes.trim() || undefined,
       recurrence,
+      createdBy: operatorName || initial?.createdBy || undefined,
       createdAt: nowIso,
     };
 
@@ -394,9 +388,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             {t.form.spaces}
           </label>
           <div style={{ display: 'flex', gap: 6 }}>
-            <button type="button" className="btn-ghost" style={{ fontSize: '0.74rem', padding: '3px 8px' }} onClick={toggleAllAule}>
-              {allAuleSelected ? t.actions.deselectAllAule : t.actions.selectAllAule}
-            </button>
             <button type="button" className="btn-ghost" style={{ fontSize: '0.74rem', padding: '3px 8px' }} onClick={selectAllSpaces}>
               {t.actions.selectAllSpaces}
             </button>
@@ -419,9 +410,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                   size={15}
                   color={selected ? 'var(--terracotta)' : space.accentColor}
                 />
-                <span style={{ flex: 1, textAlign: 'left' }}>
-                  {space.parentGroup ? `${t.aulaStudioGroup} · ${info.name}` : info.name}
-                </span>
+                <span style={{ flex: 1, textAlign: 'left' }}>{info.name}</span>
                 {selected && <Check size={14} />}
               </button>
             );

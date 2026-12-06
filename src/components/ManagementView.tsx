@@ -184,10 +184,15 @@ export const ManagementView: React.FC<ManagementViewProps> = ({
                       <div className="space-pills-row">
                         {b.spaceIds.map((spId) => (
                           <span key={spId} className="space-mini-pill">
-                            {t.spaces[spId].name}
+                            {t.spaces[spId]?.name ?? spId}
                           </span>
                         ))}
                       </div>
+                      {b.createdBy && (
+                        <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
+                          {t.operator.createdByLabel}: <strong>{b.createdBy}</strong>
+                        </div>
+                      )}
                     </div>
 
                     <div style={{ display: 'flex', gap: 6 }}>

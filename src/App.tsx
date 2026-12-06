@@ -25,7 +25,7 @@ import { OperatorLoginModal } from './components/OperatorLoginModal';
 import { WeekView } from './components/WeekView';
 import { SPACES } from './constants/spaces';
 import { createSeedBookings, DEFAULT_GROUPS } from './data/seedData';
-import { TRANSLATIONS } from './i18n/translations';
+import { LANGUAGE_OPTIONS, TRANSLATIONS } from './i18n/translations';
 import {
   Booking,
   BookingOccurrence,
@@ -45,10 +45,12 @@ import {
   parseISODate,
 } from './utils/dateUtils';
 import {
+  getStoredOperatorName,
   getStoredOperatorPin,
   getStoredSupabaseConfig,
   loadAppData,
   saveAppData,
+  setStoredOperatorName,
   setStoredOperatorPin,
   setStoredSupabaseConfig,
 } from './utils/storage';
@@ -67,6 +69,7 @@ export function App() {
   const [loaded, setLoaded] = useState(false);
 
   const [isOperator, setIsOperator] = useState(false);
+  const [operatorName, setOperatorName] = useState<string>(() => getStoredOperatorName());
   const [operatorPin, setOperatorPin] = useState<string>(() => getStoredOperatorPin());
   const [showOperatorLogin, setShowOperatorLogin] = useState(false);
   const [supabaseConfig, setSupabaseConfig] = useState<SupabaseConfig | null>(() =>
@@ -83,6 +86,12 @@ export function App() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const t = TRANSLATIONS[lang];
+  const currentLangOpt = LANGUAGE_OPTIONS.find((o) => o.code === lang) ?? LANGUAGE_OPTIONS[0];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = currentLangOpt.dir;
+  }, [lang, currentLangOpt.dir]);
 
   useEffect(() => {
     loadAppData().then((data) => {
@@ -297,18 +306,19 @@ export function App() {
               )}
             </nav>
 
-            <div className="lang-switcher" aria-label="Language">
-              {(['it', 'en', 'fr'] as Language[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className={`lang-btn ${lang === code ? 'active' : ''}`}
-                  onClick={() => setLang(code)}
-                >
-                  {code.toUpperCase()}
-                </button>
+            <select
+              className="select-pill"
+              aria-label="Language"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Language)}
+              style={{ fontWeight: 600 }}
+            >
+              {LANGUAGE_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.flag} {opt.label}
+                </option>
               ))}
-            </div>
+            </select>
 
             {installPrompt && (
               <button
@@ -431,7 +441,7 @@ export function App() {
                   <option value="all">{t.filters.allSpaces}</option>
                   {SPACES.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.parentGroup ? `${t.aulaStudioGroup} · ${t.spaces[s.id].name}` : t.spaces[s.id].name}
+                      {t.spaces[s.id].name}
                     </option>
                   ))}
                 </select>
@@ -610,6 +620,7 @@ export function App() {
               t={t}
               groups={groups}
               existingBookings={bookings}
+              operatorName={operatorName}
               initial={formModalInitial}
               onAddGroup={(g) => setGroups((prev) => [...prev, g])}
               onSave={handleSaveBooking}
@@ -623,7 +634,10 @@ export function App() {
         <OperatorLoginModal
           t={t}
           expectedPin={operatorPin}
-          onSuccess={() => {
+          initialName={operatorName}
+          onSuccess={(name) => {
+            setOperatorName(name);
+            setStoredOperatorName(name);
             setIsOperator(true);
             setShowOperatorLogin(false);
           }}

@@ -1,18 +1,14 @@
-export type Language = 'it' | 'en' | 'fr';
+export type Language = 'it' | 'en' | 'fr' | 'es' | 'fil' | 'si' | 'tr' | 'ar';
 
 export type SpaceId =
   | 'sala-ingresso'
   | 'salone-grande'
   | 'cucina'
-  | 'aula-1'
-  | 'aula-2'
-  | 'aula-3'
+  | 'aula-studio'
   | 'campo-parcheggio';
 
 export interface SpaceDef {
   id: SpaceId;
-  parentGroup?: 'aula-studio';
-  capacity?: string;
   accentColor: string;
   softBg: string;
   iconName: 'door' | 'users' | 'utensils' | 'book' | 'trees';
@@ -48,11 +44,12 @@ export interface Booking {
   contactPhone?: string;
   notes?: string;
   recurrence?: RecurrenceRule;
+  createdBy?: string;
   createdAt: string;
 }
 
 export interface BookingOccurrence extends Booking {
-  occurrenceDate: string; // YYYY-MM-DD for this specific instance
+  occurrenceDate: string;
   isRecurringInstance: boolean;
 }
 
