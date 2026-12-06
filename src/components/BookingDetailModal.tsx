@@ -96,7 +96,7 @@ export const BookingDetailModal: React.FC<BookingDetailModalProps> = ({
               {booking.contactName && (
                 <span>
                   <User size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} />
-                  <strong>{booking.contactName}</strong>
+                  {t.labels.contact}: <strong>{booking.contactName}</strong>
                 </span>
               )}
               {booking.contactPhone && (

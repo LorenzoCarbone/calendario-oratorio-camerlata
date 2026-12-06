@@ -5,6 +5,7 @@ import {
   CalendarRange,
   ChevronLeft,
   ChevronRight,
+  Church,
   Download,
   LayoutGrid,
   Lock,
@@ -12,12 +13,12 @@ import {
   Plus,
   Search,
   Settings2,
-  Sun,
   X,
 } from 'lucide-react';
 import { BookingDetailModal } from './components/BookingDetailModal';
 import { BookingForm, BookingFormInitial } from './components/BookingForm';
 import { DayTimelineView } from './components/DayTimelineView';
+import { LanguageSelector } from './components/LanguageSelector';
 import { LiveStatusStrip } from './components/LiveStatusStrip';
 import { ManagementView } from './components/ManagementView';
 import { MonthView } from './components/MonthView';
@@ -257,13 +258,12 @@ export function App() {
         <div className="top-header-inner">
           <div className="brand-block">
             <div className="brand-emblem">
-              <Sun size={22} strokeWidth={2.2} />
+              <Church size={22} strokeWidth={2.2} />
             </div>
             <div>
               <h1 className="brand-title">{t.appTitle}</h1>
               <div className="brand-subtitle-row">
                 <span className="brand-subtitle">{t.appSubtitle}</span>
-                <span className="community-pill">{t.communityBadge}</span>
               </div>
             </div>
           </div>
@@ -306,19 +306,7 @@ export function App() {
               )}
             </nav>
 
-            <select
-              className="select-pill"
-              aria-label="Language"
-              value={lang}
-              onChange={(e) => setLang(e.target.value as Language)}
-              style={{ fontWeight: 600 }}
-            >
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <option key={opt.code} value={opt.code}>
-                  {opt.flag} {opt.label}
-                </option>
-              ))}
-            </select>
+            <LanguageSelector lang={lang} onChange={setLang} />
 
             {installPrompt && (
               <button

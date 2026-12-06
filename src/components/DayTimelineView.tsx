@@ -265,7 +265,7 @@ export const DayTimelineView: React.FC<DayTimelineViewProps> = ({
                     {b.contactName && (
                       <span>
                         <User size={12} style={{ verticalAlign: '-2px', marginRight: 3 }} />
-                        {b.contactName}
+                        {t.labels.contact}: <strong>{b.contactName}</strong>
                       </span>
                     )}
                     {b.contactPhone && (
@@ -284,7 +284,7 @@ export const DayTimelineView: React.FC<DayTimelineViewProps> = ({
                 )}
 
                 {b.createdBy && (
-                  <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+                  <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)' }}>
                     {t.operator.createdByLabel}: <strong>{b.createdBy}</strong>
                   </div>
                 )}

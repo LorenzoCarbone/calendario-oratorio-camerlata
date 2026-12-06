@@ -188,9 +188,18 @@ export const ManagementView: React.FC<ManagementViewProps> = ({
                           </span>
                         ))}
                       </div>
-                      {b.createdBy && (
-                        <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
-                          {t.operator.createdByLabel}: <strong>{b.createdBy}</strong>
+                      {(b.contactName || b.createdBy) && (
+                        <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                          {b.contactName && (
+                            <span>
+                              {t.labels.contact}: <strong>{b.contactName}</strong>
+                            </span>
+                          )}
+                          {b.createdBy && (
+                            <span>
+                              {t.operator.createdByLabel}: <strong>{b.createdBy}</strong>
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
