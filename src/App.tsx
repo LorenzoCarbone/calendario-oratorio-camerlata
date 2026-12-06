@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Church,
   Download,
+  HelpCircle,
   LayoutGrid,
   Lock,
   LogOut,
@@ -22,11 +23,13 @@ import { LanguageSelector } from './components/LanguageSelector';
 import { LiveStatusStrip } from './components/LiveStatusStrip';
 import { ManagementView } from './components/ManagementView';
 import { MonthView } from './components/MonthView';
+import { OnboardingModal } from './components/OnboardingModal';
 import { OperatorLoginModal } from './components/OperatorLoginModal';
 import { WeekView } from './components/WeekView';
 import { SPACES } from './constants/spaces';
 import { createSeedBookings, DEFAULT_GROUPS } from './data/seedData';
 import { LANGUAGE_OPTIONS, TRANSLATIONS } from './i18n/translations';
+import { TUTORIAL_TRANSLATIONS } from './i18n/tutorialTranslations';
 import {
   Booking,
   BookingOccurrence,
@@ -60,8 +63,26 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
 }
 
+const ONBOARDED_KEY = 'oratorio_camerlata_onboarded_v1';
+const LANG_KEY = 'oratorio_camerlata_lang_v1';
+
 export function App() {
-  const [lang, setLang] = useState<Language>('it');
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem(LANG_KEY) as Language | null;
+      if (saved && LANGUAGE_OPTIONS.some((o) => o.code === saved)) return saved;
+    } catch {
+      // ignore
+    }
+    return 'it';
+  });
+  const [onboardingMode, setOnboardingMode] = useState<'none' | 'first-visit' | 'manual'>(() => {
+    try {
+      return localStorage.getItem(ONBOARDED_KEY) ? 'none' : 'first-visit';
+    } catch {
+      return 'none';
+    }
+  });
   const [viewMode, setViewMode] = useState<CalendarViewMode>('day');
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
 
@@ -87,7 +108,26 @@ export function App() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const t = TRANSLATIONS[lang];
+  const tt = TUTORIAL_TRANSLATIONS[lang];
   const currentLangOpt = LANGUAGE_OPTIONS.find((o) => o.code === lang) ?? LANGUAGE_OPTIONS[0];
+
+  const handleLanguageChange = (newLang: Language) => {
+    setLang(newLang);
+    try {
+      localStorage.setItem(LANG_KEY, newLang);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleFinishOnboarding = () => {
+    setOnboardingMode('none');
+    try {
+      localStorage.setItem(ONBOARDED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -306,7 +346,17 @@ export function App() {
               )}
             </nav>
 
-            <LanguageSelector lang={lang} onChange={setLang} />
+            <LanguageSelector lang={lang} onChange={handleLanguageChange} />
+
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setOnboardingMode('manual')}
+              title={tt.helpButton}
+            >
+              <HelpCircle size={15} />
+              <span>{tt.helpButton}</span>
+            </button>
 
             {installPrompt && (
               <button
@@ -630,6 +680,15 @@ export function App() {
             setShowOperatorLogin(false);
           }}
           onClose={() => setShowOperatorLogin(false)}
+        />
+      )}
+
+      {onboardingMode !== 'none' && (
+        <OnboardingModal
+          lang={lang}
+          startAtLanguageStep={onboardingMode === 'first-visit'}
+          onSelectLanguage={handleLanguageChange}
+          onFinish={handleFinishOnboarding}
         />
       )}
 

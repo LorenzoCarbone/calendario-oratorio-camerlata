@@ -8,7 +8,7 @@ interface LanguageSelectorProps {
   onChange: (lang: Language) => void;
 }
 
-const FlagSvg: React.FC<{ code: Language }> = ({ code }) => {
+export const FlagSvg: React.FC<{ code: Language }> = ({ code }) => {
   switch (code) {
     case 'it':
       return (

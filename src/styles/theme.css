@@ -257,6 +257,66 @@ textarea {
   color: var(--terracotta);
 }
 
+/* Onboarding & Language Picker */
+.lang-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lang-picker-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-warm);
+  background: var(--bg-page);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.lang-picker-card:hover {
+  background: var(--bg-linen);
+}
+
+.lang-picker-card.selected {
+  border-color: var(--terracotta);
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
+}
+
+.tutorial-step-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.tutorial-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 16px 0;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: all 0.16s ease;
+}
+
+.tutorial-dot.active {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--terracotta);
+}
+
 .btn-primary {
   display: inline-flex;
   align-items: center;
