@@ -30,7 +30,7 @@ export interface TutorialTranslations {
 export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
   it: {
     helpButton: 'Guida',
-    chooseLangTitle: 'Benvenuto all’Oratorio di Camerlata',
+    chooseLangTitle: 'Ti diamo il benvenuto all’Oratorio di Camerlata',
     chooseLangSubtitle: 'Scegli la tua lingua per iniziare. Potrai cambiarla in qualsiasi momento dal menu in alto.',
     startTutorial: 'Inizia la guida',
     skipTutorial: 'Salta',
@@ -195,7 +195,7 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
 
   es: {
     helpButton: 'Guía',
-    chooseLangTitle: 'Bienvenido al Oratorio di Camerlata',
+    chooseLangTitle: 'Te damos la bienvenida al Oratorio di Camerlata',
     chooseLangSubtitle: 'Elige tu idioma para empezar. Podrás cambiarlo en cualquier momento desde el menú superior.',
     startTutorial: 'Iniciar guía',
     skipTutorial: 'Saltar',
