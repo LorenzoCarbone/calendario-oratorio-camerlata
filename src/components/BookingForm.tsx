@@ -5,13 +5,63 @@ import { Translations } from '../i18n/translations';
 import {
   Booking,
   GroupDef,
+  Language,
+  MonthlyRecurrenceMode,
   RecurrenceEndType,
   RecurrenceFrequency,
   RecurrenceRule,
   SpaceId,
 } from '../types';
-import { findBookingConflicts, formatISODate, timeToMinutes } from '../utils/dateUtils';
+import {
+  findBookingConflicts,
+  formatISODate,
+  formatWeekdayHeaders,
+  parseISODate,
+  timeToMinutes,
+} from '../utils/dateUtils';
 import { SpaceIcon } from './SpaceIcon';
+
+const HOUR_OPTIONS = Array.from({ length: 18 }, (_, i) => String(i + 6).padStart(2, '0')); // 06..23
+const MINUTE_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')); // 00..55
+const MON_TO_SUN_JS_DAYS = [1, 2, 3, 4, 5, 6, 0];
+
+const TimeSelect: React.FC<{ value: string; onChange: (val: string) => void }> = ({
+  value,
+  onChange,
+}) => {
+  const [hh, mm] = value.split(':');
+  const safeH = HOUR_OPTIONS.includes(hh) ? hh : '16';
+  const roundedMin = String(Math.round((Number(mm) || 0) / 5) * 5 % 60).padStart(2, '0');
+  const safeM = MINUTE_OPTIONS.includes(roundedMin) ? roundedMin : '00';
+
+  return (
+    <div className="time-select-pair">
+      <select
+        className="field-select"
+        value={safeH}
+        onChange={(e) => onChange(`${e.target.value}:${safeM}`)}
+      >
+        {HOUR_OPTIONS.map((h) => (
+          <option key={h} value={h}>
+            {h}
+          </option>
+        ))}
+      </select>
+      <span style={{ fontWeight: 700, color: 'var(--ink-secondary)' }}>:</span>
+      <select
+        className="field-select"
+        value={safeM}
+        onChange={(e) => onChange(`${safeH}:${e.target.value}`)}
+      >
+        {MINUTE_OPTIONS.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+};
 
 export interface BookingFormInitial {
   id?: string;
@@ -30,6 +80,7 @@ export interface BookingFormInitial {
 
 interface BookingFormProps {
   t: Translations;
+  lang: Language;
   groups: GroupDef[];
   existingBookings: Booking[];
   operatorName: string;
@@ -43,6 +94,7 @@ const QUICK_COLORS = ['#C85A32', '#3E7B52', '#D48A29', '#7D4E7D', '#2E6F8E', '#B
 
 export const BookingForm: React.FC<BookingFormProps> = ({
   t,
+  lang,
   groups,
   existingBookings,
   operatorName,
@@ -74,10 +126,30 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   const [endType, setEndType] = useState<RecurrenceEndType>(
     initial?.recurrence?.endType ?? 'forever'
   );
+  const [weekdays, setWeekdays] = useState<number[]>(() => {
+    if (initial?.recurrence?.weekdays && initial.recurrence.weekdays.length > 0) {
+      return initial.recurrence.weekdays;
+    }
+    return [parseISODate(initial?.date ?? formatISODate(new Date())).getDay()];
+  });
+  const [monthlyMode, setMonthlyMode] = useState<MonthlyRecurrenceMode>(
+    initial?.recurrence?.monthlyMode ?? 'dayOfMonth'
+  );
   const [count, setCount] = useState<number>(initial?.recurrence?.count ?? 4);
   const [untilDate, setUntilDate] = useState<string>(
     initial?.recurrence?.untilDate ?? formatISODate(new Date())
   );
+
+  const weekdayLabels = useMemo(() => formatWeekdayHeaders(lang), [lang]);
+
+  const toggleWeekday = (jsDay: number) => {
+    setWeekdays((prev) => {
+      if (prev.includes(jsDay)) {
+        return prev.length > 1 ? prev.filter((d) => d !== jsDay) : prev;
+      }
+      return [...prev, jsDay];
+    });
+  };
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -182,6 +254,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({
         : {
             frequency,
             endType,
+            weekdays:
+              frequency === 'weekly' || frequency === 'biweekly' ? weekdays : undefined,
+            monthlyMode: frequency === 'monthly' ? monthlyMode : undefined,
             count: endType === 'count' ? Math.max(2, count) : undefined,
             untilDate: endType === 'until' ? untilDate : undefined,
           };
@@ -293,26 +368,22 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             type="date"
             className="field-input"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              const newDate = e.target.value;
+              setDate(newDate);
+              if (frequency === 'none' && newDate) {
+                setWeekdays([parseISODate(newDate).getDay()]);
+              }
+            }}
           />
         </div>
         <div>
           <label className="field-label">{t.form.startTime}</label>
-          <input
-            type="time"
-            className="field-input"
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-          />
+          <TimeSelect value={startTime} onChange={setStartTime} />
         </div>
         <div>
           <label className="field-label">{t.form.endTime}</label>
-          <input
-            type="time"
-            className="field-input"
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-          />
+          <TimeSelect value={endTime} onChange={setEndTime} />
         </div>
       </div>
 
@@ -332,6 +403,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               <option value="none">{t.form.freqNone}</option>
               <option value="daily">{t.form.freqDaily}</option>
               <option value="weekly">{t.form.freqWeekly}</option>
+              <option value="biweekly">{t.form.freqBiweekly}</option>
               <option value="monthly">{t.form.freqMonthly}</option>
               <option value="yearly">{t.form.freqYearly}</option>
             </select>
@@ -352,6 +424,40 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             </div>
           )}
         </div>
+
+        {(frequency === 'weekly' || frequency === 'biweekly') && (
+          <div style={{ marginTop: 10 }}>
+            <label className="field-label">{t.form.weekdaysLabel}</label>
+            <div className="weekday-pills-row">
+              {MON_TO_SUN_JS_DAYS.map((jsDay, idx) => {
+                const active = weekdays.includes(jsDay);
+                return (
+                  <button
+                    key={jsDay}
+                    type="button"
+                    className={`weekday-pill-btn ${active ? 'active' : ''}`}
+                    onClick={() => toggleWeekday(jsDay)}
+                  >
+                    {weekdayLabels[idx]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {frequency === 'monthly' && (
+          <div style={{ marginTop: 10 }}>
+            <select
+              className="field-select"
+              value={monthlyMode}
+              onChange={(e) => setMonthlyMode(e.target.value as MonthlyRecurrenceMode)}
+            >
+              <option value="dayOfMonth">{t.form.monthlySameDay}</option>
+              <option value="weekdayOfMonth">{t.form.monthlySameWeekday}</option>
+            </select>
+          </div>
+        )}
 
         {frequency !== 'none' && endType === 'count' && (
           <div style={{ marginTop: 10 }}>

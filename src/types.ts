@@ -22,12 +22,15 @@ export interface GroupDef {
   defaultContact?: string;
 }
 
-export type RecurrenceFrequency = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+export type RecurrenceFrequency = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 export type RecurrenceEndType = 'count' | 'until' | 'forever';
+export type MonthlyRecurrenceMode = 'dayOfMonth' | 'weekdayOfMonth';
 
 export interface RecurrenceRule {
   frequency: RecurrenceFrequency;
   endType: RecurrenceEndType;
+  weekdays?: number[]; // 0 (Sun) .. 6 (Sat)
+  monthlyMode?: MonthlyRecurrenceMode;
   count?: number;
   untilDate?: string; // YYYY-MM-DD
 }

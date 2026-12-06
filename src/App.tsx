@@ -490,15 +490,6 @@ export function App() {
                   </button>
                   <button
                     type="button"
-                    className="btn-ghost"
-                    style={{ fontSize: '0.82rem', padding: '4px 10px' }}
-                    onClick={handleGoToToday}
-                  >
-                    <CalendarCheck2 size={14} />
-                    {t.actions.goToToday}
-                  </button>
-                  <button
-                    type="button"
                     className="icon-btn"
                     onClick={() => handleNavigate(1)}
                     aria-label="Next"
@@ -507,7 +498,21 @@ export function App() {
                   </button>
                 </div>
 
-                <h2 className="current-date-heading">{renderDateHeading()}</h2>
+                <button
+                  type="button"
+                  className="btn-today"
+                  onClick={handleGoToToday}
+                >
+                  <CalendarCheck2 size={15} />
+                  {t.actions.goToToday}
+                </button>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  {viewMode === 'day' && selectedDateIso === formatISODate(new Date()) && (
+                    <span className="today-badge">{t.actions.today}</span>
+                  )}
+                  <h2 className="current-date-heading">{renderDateHeading()}</h2>
+                </div>
               </div>
 
               <div className="filter-bar" data-tour="filters">
@@ -708,6 +713,7 @@ export function App() {
             </div>
             <BookingForm
               t={t}
+              lang={lang}
               groups={groups}
               existingBookings={bookings}
               operatorName={operatorName}

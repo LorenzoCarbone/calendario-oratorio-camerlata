@@ -65,6 +65,15 @@ export function timesOverlap(startA: string, endA: string, startB: string, endB:
   return a1 < b2 && b1 < a2;
 }
 
+function getWeekdayOrdinalInMonth(d: Date): number {
+  return Math.floor((d.getDate() - 1) / 7) + 1; // 1..5
+}
+
+function isLastWeekdayInMonth(d: Date): boolean {
+  const nextWeek = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7);
+  return nextWeek.getMonth() !== d.getMonth();
+}
+
 export function doesBookingOccurOnDate(booking: Booking, targetIso: string): boolean {
   if (targetIso < booking.date) return false;
   if (targetIso === booking.date) return true;
@@ -84,16 +93,40 @@ export function doesBookingOccurOnDate(booking: Booking, targetIso: string): boo
   if (rec.frequency === 'daily') {
     const diffDays = Math.round((target.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     if (diffDays >= 0) stepIndex = diffDays;
-  } else if (rec.frequency === 'weekly') {
-    const diffDays = Math.round((target.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays >= 0 && diffDays % 7 === 0) stepIndex = diffDays / 7;
+  } else if (rec.frequency === 'weekly' || rec.frequency === 'biweekly') {
+    const allowedDays =
+      rec.weekdays && rec.weekdays.length > 0 ? rec.weekdays : [start.getDay()];
+    if (allowedDays.includes(target.getDay())) {
+      const startMon = startOfWeek(start);
+      const targetMon = startOfWeek(target);
+      const weeksDiff = Math.round(
+        (targetMon.getTime() - startMon.getTime()) / (1000 * 60 * 60 * 24 * 7)
+      );
+      if (weeksDiff >= 0) {
+        if (rec.frequency === 'weekly') {
+          stepIndex = weeksDiff;
+        } else if (weeksDiff % 2 === 0) {
+          stepIndex = weeksDiff / 2;
+        }
+      }
+    }
   } else if (rec.frequency === 'monthly') {
     const monthsDiff =
       (target.getFullYear() - start.getFullYear()) * 12 + (target.getMonth() - start.getMonth());
     if (monthsDiff >= 0) {
-      const lastDayOfTargetMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-      const expectedDay = Math.min(start.getDate(), lastDayOfTargetMonth);
-      if (target.getDate() === expectedDay) stepIndex = monthsDiff;
+      if (rec.monthlyMode === 'weekdayOfMonth') {
+        if (target.getDay() === start.getDay()) {
+          if (isLastWeekdayInMonth(start)) {
+            if (isLastWeekdayInMonth(target)) stepIndex = monthsDiff;
+          } else if (getWeekdayOrdinalInMonth(target) === getWeekdayOrdinalInMonth(start)) {
+            stepIndex = monthsDiff;
+          }
+        }
+      } else {
+        const lastDayOfTargetMonth = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        const expectedDay = Math.min(start.getDate(), lastDayOfTargetMonth);
+        if (target.getDate() === expectedDay) stepIndex = monthsDiff;
+      }
     }
   } else if (rec.frequency === 'yearly') {
     const yearsDiff = target.getFullYear() - start.getFullYear();
