@@ -6,14 +6,11 @@
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="32" fill="url(#g)" />
-  <g fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Cross on top -->
-    <line x1="64" y1="18" x2="64" y2="34" />
-    <line x1="57" y1="25" x2="71" y2="25" />
-    <!-- Roof & nave -->
-    <polyline points="26,62 64,34 102,62" />
-    <path d="M36 55 V102 H92 V55" />
-    <!-- Arched door -->
-    <path d="M54 102 V80 A10 10 0 0 1 74 80 V102" />
+  <g transform="translate(20, 20) scale(3.6667)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 9h4" />
+    <path d="M12 7v5" />
+    <path d="M14 22v-4a2 2 0 0 0-4 0v4" />
+    <path d="M18 22V5.618a1 1 0 0 0-.553-.894l-4.553-2.277a2 2 0 0 0-1.788 0L6.553 4.724A1 1 0 0 0 6 5.618V22" />
+    <path d="m18 7 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.618a1 1 0 0 1 .553-.894L6 7" />
   </g>
 </svg>
