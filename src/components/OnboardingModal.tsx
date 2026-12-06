@@ -40,8 +40,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [targetRect, setTargetRect] = useState<RectBox | null>(null);
 
   const tt = TUTORIAL_TRANSLATIONS[lang];
-  const totalSteps = tt.steps.length;
-  const currentStep = stepIndex >= 0 ? tt.steps[stepIndex] : null;
+  const visibleSteps =
+    stepIndex >= 0
+      ? tt.steps.filter((s) => findVisibleTarget(s.target) !== null)
+      : tt.steps;
+  const activeSteps = visibleSteps.length > 0 ? visibleSteps : tt.steps;
+  const totalSteps = activeSteps.length;
+  const safeIndex = stepIndex >= 0 ? Math.min(stepIndex, totalSteps - 1) : -1;
+  const currentStep = safeIndex >= 0 ? activeSteps[safeIndex] : null;
 
   const measureTarget = () => {
     if (!currentStep) {
@@ -135,7 +141,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   }
 
   if (!currentStep) return null;
-  const isLast = stepIndex === totalSteps - 1;
+  const isLast = safeIndex === totalSteps - 1;
 
   // Decide tooltip vertical placement: below target if space permits, else above, or pinned nicely on mobile
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -181,7 +187,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
           <div>
             <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--terracotta)' }}>
-              {stepIndex + 1} / {totalSteps}
+              {safeIndex + 1} / {totalSteps}
             </div>
             <h3 style={{ margin: '2px 0 0', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
               {currentStep.title}
@@ -197,8 +203,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         </p>
 
         <div className="tutorial-dots" style={{ margin: '0 0 14px' }} aria-hidden="true">
-          {tt.steps.map((_, idx) => (
-            <span key={idx} className={`tutorial-dot ${idx === stepIndex ? 'active' : ''}`} />
+          {activeSteps.map((_, idx) => (
+            <span key={idx} className={`tutorial-dot ${idx === safeIndex ? 'active' : ''}`} />
           ))}
         </div>
 
@@ -207,21 +213,21 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             type="button"
             className="btn-secondary"
             onClick={() => {
-              if (stepIndex === 0 && startAtLanguageStep) {
+              if (safeIndex === 0 && startAtLanguageStep) {
                 setStepIndex(-1);
-              } else if (stepIndex > 0) {
-                setStepIndex((i) => i - 1);
+              } else if (safeIndex > 0) {
+                setStepIndex(safeIndex - 1);
               } else {
                 onFinish();
               }
             }}
           >
             <ChevronLeft size={15} />
-            {stepIndex === 0 && !startAtLanguageStep ? tt.skipTutorial : tt.prev}
+            {safeIndex === 0 && !startAtLanguageStep ? tt.skipTutorial : tt.prev}
           </button>
 
           {!isLast ? (
-            <button type="button" className="btn-primary" onClick={() => setStepIndex((i) => i + 1)}>
+            <button type="button" className="btn-primary" onClick={() => setStepIndex(safeIndex + 1)}>
               {tt.next}
               <ChevronRight size={15} />
             </button>
