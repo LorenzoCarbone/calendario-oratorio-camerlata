@@ -43,7 +43,7 @@ export const DayTimelineView: React.FC<DayTimelineViewProps> = ({
   const spanMinutes = maxTimeline - minTimeline;
 
   return (
-    <div className="day-layout">
+    <div className="day-layout" data-tour="calendar-area">
       {/* Desktop Timeline */}
       <div className="timeline-card desktop-only-timeline">
         <div className="timeline-scroll">

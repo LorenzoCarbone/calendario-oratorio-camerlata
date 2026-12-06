@@ -1,9 +1,18 @@
 import { Language } from '../types';
 
+export type TourTargetId =
+  | 'status-strip'
+  | 'today-btn'
+  | 'filters'
+  | 'calendar-area'
+  | 'views'
+  | 'operator-btn'
+  | 'lang-btn';
+
 export interface TutorialStepContent {
+  target: TourTargetId;
   title: string;
   description: string;
-  tip?: string;
 }
 
 export interface TutorialTranslations {
@@ -27,33 +36,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'Salta',
     next: 'Avanti',
     prev: 'Indietro',
-    finish: 'Ho capito, iniziamo!',
+    finish: 'Fine guida',
     steps: [
       {
-        title: 'Esplora Giorno, Settimana e Mese',
+        target: 'status-strip',
+        title: 'Riquadro Stato Spazi',
         description:
-          'Usa le schede Giorno, Settimana e Mese (in alto su PC, nella barra in basso su telefono) per vedere quando gli spazi dell’oratorio sono occupati o liberi.',
-        tip: 'Premi "Vai a Oggi" in qualsiasi momento per tornare subito alla giornata odierna.',
+          'Qui vedi subito tutti e 5 gli spazi dell’oratorio (Sala d’ingresso, Salone Grande, Cucina, Aula Studio, Campo/Parcheggio) e se sono liberi o occupati nel giorno selezionato. Tocca uno spazio per filtrare!',
       },
       {
-        title: 'Stato degli spazi e filtri rapidi',
+        target: 'today-btn',
+        title: 'Navigazione e tasto "Vai a Oggi"',
         description:
-          'Nella vista Giorno vedi subito quali spazi (Sala d’ingresso, Salone Grande, Cucina, Aula Studio, Campo / Parcheggio) sono liberi o occupati. Tocca uno spazio o usa la barra di ricerca per filtrare.',
+          'Usa le frecce per scorrere i giorni, le settimane o i mesi. Con il tasto "Vai a Oggi" torni subito alla giornata di oggi.',
       },
       {
-        title: 'Dettagli completi di ogni attività',
+        target: 'filters',
+        title: 'Ricerca e Filtri rapidi',
         description:
-          'Tocca o clicca qualsiasi attività nel calendario per aprire la scheda completa con orari, spazi usati, note, Referente del gruppo e l’Operatore che l’ha inserita.',
+          'Cerca velocemente un gruppo o un’attività per nome, oppure filtra il calendario scegliendo un singolo spazio o un singolo gruppo.',
       },
       {
-        title: 'Area Operatori (per chi gestisce)',
+        target: 'calendar-area',
+        title: 'Calendario e Dettagli attività',
         description:
-          'Solo gli operatori autorizzati possono aggiungere, modificare o ripetere attività nel tempo. Clicca "Area Operatori", inserisci il tuo nome e il codice PIN per sbloccare le modifiche.',
+          'Qui vedi gli orari esatti di occupazione di ogni spazio. Tocca qualsiasi attività per leggere note, Referente del gruppo e l’Operatore che l’ha inserita.',
       },
       {
-        title: 'Sempre con te, in 8 lingue',
+        target: 'views',
+        title: 'Viste Giorno, Settimana e Mese',
         description:
-          'Puoi cambiare lingua in ogni momento dal menu con la bandierina in alto. Su telefono puoi anche aggiungere questa pagina alla schermata Home per usarla come una vera App!',
+          'Cambia visualizzazione tra Giorno, Settimana e Mese (in alto su PC, nella barra in basso su telefono) per avere la panoramica che preferisci.',
+      },
+      {
+        target: 'operator-btn',
+        title: 'Accesso Area Operatori',
+        description:
+          'Solo gli operatori autorizzati possono aggiungere, modificare o ripetere presenze: accedendo qui con il proprio nome e codice PIN si sbloccano le modifiche.',
+      },
+      {
+        target: 'lang-btn',
+        title: 'Cambio Lingua e Guida',
+        description:
+          'Da qui puoi cambiare lingua in qualsiasi momento tra le 8 disponibili, oppure riaprire questa guida con il tasto "Guida".',
       },
     ],
   },
@@ -66,33 +91,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'Skip',
     next: 'Next',
     prev: 'Back',
-    finish: 'Got it, let’s start!',
+    finish: 'Finish guide',
     steps: [
       {
-        title: 'Explore Day, Week, and Month',
+        target: 'status-strip',
+        title: 'Space Status Box',
         description:
-          'Use the Day, Week, and Month tabs (at the top on PC, in the bottom bar on mobile) to see when the oratorio spaces are booked or free.',
-        tip: 'Tap "Go to Today" anytime to jump straight back to today.',
+          'Here you immediately see all 5 oratorio spaces (Entrance Hall, Main Hall, Kitchen, Study Room, Field/Parking) and whether they are free or booked on the selected day. Tap a space to filter!',
       },
       {
-        title: 'Space status and quick filters',
+        target: 'today-btn',
+        title: 'Navigation & "Go to Today"',
         description:
-          'In Day view you can immediately see which spaces (Entrance Hall, Main Hall, Kitchen, Study Room, Field / Parking) are free or booked. Tap a space or use the search bar to filter.',
+          'Use the arrows to move across days, weeks, or months. Tap "Go to Today" anytime to jump straight back to today.',
       },
       {
-        title: 'Full details for every activity',
+        target: 'filters',
+        title: 'Search & Quick Filters',
         description:
-          'Tap or click any activity on the calendar to view its times, booked spaces, notes, group Contact person, and the Operator who added it.',
+          'Quickly search for a group or activity by name, or filter the calendar by a specific space or group.',
       },
       {
-        title: 'Operator Area (for organizers)',
+        target: 'calendar-area',
+        title: 'Calendar & Activity Details',
         description:
-          'Only authorized operators can add, edit, or schedule recurring bookings. Click "Operator Access", enter your name and PIN code to unlock editing.',
+          'Here you see exact booking times for each space. Tap any activity to read notes, group Contact person, and the Operator who added it.',
       },
       {
-        title: 'Always with you, in 8 languages',
+        target: 'views',
+        title: 'Day, Week, and Month Views',
         description:
-          'Switch languages anytime from the flag dropdown at the top. On mobile, you can also add this site to your Home screen to use it like an App!',
+          'Switch between Day, Week, and Month views (top bar on PC, bottom bar on mobile) for the overview you prefer.',
+      },
+      {
+        target: 'operator-btn',
+        title: 'Operator Access',
+        description:
+          'Only authorized operators can add, edit, or schedule recurring bookings: sign in here with your name and PIN code to unlock editing.',
+      },
+      {
+        target: 'lang-btn',
+        title: 'Language Switcher & Guide',
+        description:
+          'Switch languages anytime between the 8 available languages, or reopen this guide using the "Guide" button.',
       },
     ],
   },
@@ -105,33 +146,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'Passer',
     next: 'Suivant',
     prev: 'Précédent',
-    finish: 'C’est compris, allons-y !',
+    finish: 'Terminer',
     steps: [
       {
-        title: 'Explorer Jour, Semaine et Mois',
+        target: 'status-strip',
+        title: 'Cadre État des Espaces',
         description:
-          'Utilisez les onglets Jour, Semaine et Mois (en haut sur PC, dans la barre du bas sur mobile) pour voir quand les espaces sont occupés ou libres.',
-        tip: 'Appuyez sur "Aller à Aujourd’hui" à tout moment pour revenir au jour actuel.',
+          'Ici, vous voyez immédiatement les 5 espaces (Hall d’entrée, Grande Salle, Cuisine, Salle d’Étude, Terrain/Parking) et s’ils sont libres ou occupés ce jour-là. Touchez un espace pour filtrer !',
       },
       {
-        title: 'État des espaces et filtres rapides',
+        target: 'today-btn',
+        title: 'Navigation et "Aller à Aujourd’hui"',
         description:
-          'En vue Jour, voyez immédiatement quels espaces (Hall d’entrée, Grande Salle, Cuisine, Salle d’Étude, Terrain / Parking) sont libres ou occupés. Touchez un espace pour filtrer.',
+          'Utilisez les flèches pour parcourir les jours, semaines ou mois. Avec "Aller à Aujourd’hui", vous revenez immédiatement à la date du jour.',
       },
       {
-        title: 'Détails complets de chaque activité',
+        target: 'filters',
+        title: 'Recherche et Filtres rapides',
         description:
-          'Touchez ou cliquez sur une activité pour voir les horaires, les espaces utilisés, les notes, le Référent du groupe et l’Opérateur qui l’a ajoutée.',
+          'Recherchez un groupe ou une activité par nom, ou filtrez le calendrier par espace ou par groupe.',
       },
       {
-        title: 'Espace Opérateurs (pour les responsables)',
+        target: 'calendar-area',
+        title: 'Calendrier et Détails',
         description:
-          'Seuls les opérateurs autorisés peuvent ajouter, modifier ou répéter des présences. Cliquez sur "Espace Opérateurs", entrez votre nom et le code PIN.',
+          'Consultez les horaires exacts de chaque espace. Touchez une activité pour voir les notes, le Référent du groupe et l’Opérateur qui l’a ajoutée.',
       },
       {
-        title: 'Toujours avec vous, en 8 langues',
+        target: 'views',
+        title: 'Vues Jour, Semaine et Mois',
         description:
-          'Changez de langue à tout moment via le menu avec les drapeaux. Sur mobile, ajoutez cette page à l’écran d’accueil pour l’utiliser comme une App !',
+          'Passez entre les vues Jour, Semaine et Mois (en haut sur PC, en bas sur mobile) selon vos besoins.',
+      },
+      {
+        target: 'operator-btn',
+        title: 'Accès Espace Opérateurs',
+        description:
+          'Seuls les opérateurs autorisés peuvent ajouter ou modifier des présences : connectez-vous ici avec votre nom et code PIN.',
+      },
+      {
+        target: 'lang-btn',
+        title: 'Langue et Guide',
+        description:
+          'Changez de langue à tout moment parmi les 8 disponibles, ou rouvrez ce guide avec le bouton "Guide".',
       },
     ],
   },
@@ -144,33 +201,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'Saltar',
     next: 'Siguiente',
     prev: 'Atrás',
-    finish: '¡Entendido, empecemos!',
+    finish: 'Finalizar',
     steps: [
       {
-        title: 'Explora Día, Semana y Mes',
+        target: 'status-strip',
+        title: 'Cuadro Estado de Espacios',
         description:
-          'Usa las pestañas Día, Semana y Mes (arriba en PC, en la barra inferior en móvil) para ver cuándo están ocupados o libres los espacios.',
-        tip: 'Pulsa "Ir a Hoy" en cualquier momento para volver al día actual.',
+          'Aquí ves al instante los 5 espacios del oratorio y si están libres u ocupados en el día seleccionado. ¡Toca un espacio para filtrar!',
       },
       {
-        title: 'Estado de los espacios y filtros',
+        target: 'today-btn',
+        title: 'Navegación e "Ir a Hoy"',
         description:
-          'En la vista Día ves al instante qué espacios (Sala de Entrada, Salón Grande, Cocina, Aula de Estudio, Campo / Aparcamiento) están libres u ocupados. Toca uno para filtrar.',
+          'Usa las flechas para avanzar o retroceder días, semanas o meses. Con "Ir a Hoy" vuelves enseguida a la fecha actual.',
       },
       {
-        title: 'Detalles completos de cada actividad',
+        target: 'filters',
+        title: 'Búsqueda y Filtros rápidos',
         description:
-          'Toca cualquier actividad del calendario para ver horarios, espacios, notas, el Responsable del grupo y el Operador que la registró.',
+          'Busca un grupo o actividad por nombre, o filtra el calendario por un espacio o grupo concreto.',
       },
       {
-        title: 'Área Operadores (para organizadores)',
+        target: 'calendar-area',
+        title: 'Calendario y Detalles',
         description:
-          'Solo los operadores autorizados pueden añadir, editar o repetir reservas. Pulsa "Área Operadores", escribe tu nombre y el código PIN.',
+          'Aquí ves los horarios exactos de ocupación. Toca cualquier actividad para ver notas, Responsable del grupo y Operador que la registró.',
       },
       {
-        title: 'Siempre contigo, en 8 idiomas',
+        target: 'views',
+        title: 'Vistas Día, Semana y Mes',
         description:
-          'Puedes cambiar de idioma en cualquier momento desde el menú con banderas. En el móvil también puedes añadirla a tu pantalla de inicio como una App.',
+          'Cambia entre Día, Semana y Mes (arriba en PC, abajo en móvil) para ver la vista que prefieras.',
+      },
+      {
+        target: 'operator-btn',
+        title: 'Acceso Área Operadores',
+        description:
+          'Solo los operadores autorizados pueden añadir o editar reservas: entra aquí con tu nombre y código PIN.',
+      },
+      {
+        target: 'lang-btn',
+        title: 'Idioma y Guía',
+        description:
+          'Cambia de idioma en cualquier momento entre los 8 disponibles, o vuelve a abrir esta guía con el botón "Guía".',
       },
     ],
   },
@@ -183,33 +256,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'Laktawan',
     next: 'Susunod',
     prev: 'Bumalik',
-    finish: 'Naintindihan, simulan na!',
+    finish: 'Tapusin',
     steps: [
       {
-        title: 'Tingnan ang Araw, Linggo, at Buwan',
+        target: 'status-strip',
+        title: 'Kahon ng Kalagayan ng Espasyo',
         description:
-          'Gamitin ang mga tab na Araw, Linggo, at Buwan (sa itaas sa PC, sa ibabang bar sa telepono) upang makita kung kailan gamit o bakante ang mga espasyo.',
-        tip: 'Pindutin ang "Pumunta sa Ngayon" anumang oras upang bumalik sa kasalukuyang araw.',
+          'Dito makikita agad ang lahat ng 5 espasyo ng oratorio at kung bakante o may gumagamit sa napiling araw. Pindutin ang isang espasyo para i-filter!',
       },
       {
-        title: 'Kalagayan ng mga espasyo at filter',
+        target: 'today-btn',
+        title: 'Paglipat at "Pumunta sa Ngayon"',
         description:
-          'Sa view ng Araw, makikita agad kung aling espasyo (Bulwagang Pasukan, Malaking Bulwagan, Kusina, Silid-Aralan, Palaruan / Paradahan) ang bakante o may gumagamit.',
+          'Gamitin ang mga arrow para lumipat ng araw, linggo, o buwan. Pindutin ang "Pumunta sa Ngayon" upang bumalik agad sa kasalukuyang araw.',
       },
       {
-        title: 'Buong detalye ng bawat aktibidad',
+        target: 'filters',
+        title: 'Paghahanap at Mabilisang Filter',
         description:
-          'Pindutin ang anumang aktibidad sa kalendaryo upang makita ang oras, mga espasyo, tala, Tagapag-ugnay ng grupo, at ang Operator na naglagay nito.',
+          'Maghanap ng grupo o aktibidad sa pangalan, o i-filter ang kalendaryo ayon sa espasyo o grupo.',
       },
       {
-        title: 'Lugar ng Operator (para sa mga namamahala)',
+        target: 'calendar-area',
+        title: 'Kalendaryo at Detalye',
         description:
-          'Mga awtorisadong operator lamang ang maaaring magdagdag o mag-edit. Pindutin ang "Lugar ng Operator", ilagay ang iyong pangalan at PIN code.',
+          'Makikita rito ang eksaktong oras ng bawat espasyo. Pindutin ang anumang aktibidad para makita ang tala, Tagapag-ugnay, at ang Operator na naglagay nito.',
       },
       {
-        title: 'Laging kasama, sa 8 wika',
+        target: 'views',
+        title: 'Mga View na Araw, Linggo, at Buwan',
         description:
-          'Maaari kang magpalit ng wika anumang oras gamit ang mga watawat sa itaas. Sa telepono, maaari mo ring idagdag ito sa Home screen bilang App!',
+          'Lumipat sa pagitan ng Araw, Linggo, at Buwan (sa itaas sa PC, sa ibaba sa telepono) ayon sa gusto mong tingnan.',
+      },
+      {
+        target: 'operator-btn',
+        title: 'Pagpasok ng Operator',
+        description:
+          'Mga awtorisadong operator lamang ang maaaring magdagdag o mag-edit: pumasok dito gamit ang iyong pangalan at PIN.',
+      },
+      {
+        target: 'lang-btn',
+        title: 'Wika at Gabay',
+        description:
+          'Magpalit ng wika anumang oras mula sa 8 wika, o buksan muli ang gabay gamit ang pindutang "Gabay".',
       },
     ],
   },
@@ -222,33 +311,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'මඟ හරින්න',
     next: 'ඊළඟ',
     prev: 'ආපසු',
-    finish: 'පැහැදිලියි, පටන් ගමු!',
+    finish: 'අවසන් කරන්න',
     steps: [
       {
-        title: 'දිනය, සතිය සහ මාසය බලන්න',
+        target: 'status-strip',
+        title: 'ස්ථානවල තත්ත්ව පුවරුව',
         description:
-          'ස්ථාන නිදහස්ද නැතහොත් වෙන්කර ඇත්දැයි බැලීමට දිනය, සතිය සහ මාසය (පරිගණකයේ ඉහළින්, ජංගම දුරකථනයේ පහළින්) භාවිතා කරන්න.',
-        tip: 'වහාම අද දිනයට යාමට "අද දිනට යන්න" ඔබන්න.',
+          'මෙහිදී ස්ථාන 5 ම නිදහස්ද නැතහොත් වෙන්කර ඇත්දැයි වහාම පෙනේ. පෙරහන් කිරීමට ස්ථානයක් මත තට්ටු කරන්න!',
       },
       {
-        title: 'ස්ථානවල තත්ත්වය සහ පෙරහන්',
+        target: 'today-btn',
+        title: 'සංචාලනය සහ "අද දිනට යන්න"',
         description:
-          'දින දසුනේදී කුමන ස්ථාන (පිවිසුම් ශාලාව, මහා ශාලාව, මුළුතැන්ගෙය, අධ්‍යයන කාමරය, ක්‍රීඩාංගණය) නිදහස්ද යන්න වහාම පෙනේ.',
+          'දින, සති හෝ මාස මාරු කිරීමට ඊතල භාවිතා කරන්න. අද දිනයට වහාම යාමට "අද දිනට යන්න" ඔබන්න.',
       },
       {
-        title: 'සෑම ක්‍රියාකාරකමකම සම්පූර්ණ විස්තර',
+        target: 'filters',
+        title: 'සෙවීම සහ පෙරහන්',
         description:
-          'වේලාවන්, ස්ථාන, සටහන්, කණ්ඩායම් සම්බන්ධීකාරක සහ එය ඇතුළත් කළ ක්‍රියාකරු බැලීමට ඕනෑම ක්‍රියාකාරකමක් මත තට්ටු කරන්න.',
+          'නම අනුව කණ්ඩායමක් හෝ ක්‍රියාකාරකමක් සොයන්න, නැතහොත් ස්ථානය හෝ කණ්ඩායම අනුව පෙරහන් කරන්න.',
       },
       {
-        title: 'ක්‍රියාකරු අංශය (සංවිධායකයින් සඳහා)',
+        target: 'calendar-area',
+        title: 'දින දර්ශනය සහ විස්තර',
         description:
-          'වෙන්කිරීම් එක් කිරීමට හෝ වෙනස් කිරීමට බලයලත් ක්‍රියාකරුවන්ට පමණක් හැකිය. "ක්‍රියාකරු පිවිසුම" ඔබා ඔබේ නම සහ PIN කේතය ඇතුළත් කරන්න.',
+          'සෑම ස්ථානයකම නිවැරදි වේලාවන් මෙහි දැක්වේ. සටහන්, සම්බන්ධීකාරක සහ ක්‍රියාකරු බැලීමට ඕනෑම ක්‍රියාකාරකමක් මත තට්ටු කරන්න.',
       },
       {
-        title: 'භාෂා 8 කින්, සැමවිටම ඔබ සමඟ',
+        target: 'views',
+        title: 'දිනය, සතිය සහ මාසය දසුන්',
         description:
-          'ඉහළ ඇති කොඩි මෙනුවෙන් ඕනෑම වේලාවක භාෂාව වෙනස් කරන්න. දුරකථනයේ Home තිරයට මෙය App එකක් ලෙස එක් කළ හැකිය!',
+          'ඔබ කැමති දසුන සඳහා දිනය, සතිය සහ මාසය අතර මාරු වන්න (පරිගණකයේ ඉහළින්, දුරකථනයේ පහළින්).',
+      },
+      {
+        target: 'operator-btn',
+        title: 'ක්‍රියාකරු පිවිසුම',
+        description:
+          'වෙන්කිරීම් එක් කිරීමට හෝ වෙනස් කිරීමට බලයලත් ක්‍රියාකරුවන්ට පමණක් හැකිය: ඔබේ නම සහ PIN කේතය සමඟ මෙතැනින් පිවිසෙන්න.',
+      },
+      {
+        target: 'lang-btn',
+        title: 'භාෂාව සහ මගපෙන්වීම',
+        description:
+          'භාෂා 8 අතරින් ඕනෑම වේලාවක භාෂාව මාරු කරන්න, නැතහොත් "මගපෙන්වීම" බොත්තමෙන් මෙම මගපෙන්වීම නැවත විවෘත කරන්න.',
       },
     ],
   },
@@ -261,33 +366,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'Atla',
     next: 'İleri',
     prev: 'Geri',
-    finish: 'Anladım, başlayalım!',
+    finish: 'Bitir',
     steps: [
       {
+        target: 'status-strip',
+        title: 'Alan Durumu Kutusu',
+        description:
+          'Burada 5 alanın tamamını ve seçilen günde boş mu dolu mu olduklarını hemen görürsünüz. Filtrelemek için bir alana dokunun!',
+      },
+      {
+        target: 'today-btn',
+        title: 'Gezinme ve "Bugüne Git"',
+        description:
+          'Gün, hafta veya ay değiştirmek için okları kullanın. "Bugüne Git" ile hemen bugüne dönebilirsiniz.',
+      },
+      {
+        target: 'filters',
+        title: 'Arama ve Hızlı Filtreler',
+        description:
+          'Grup veya etkinlik adına göre arayın ya da takvimi belirli bir alan veya gruba göre filtreleyin.',
+      },
+      {
+        target: 'calendar-area',
+        title: 'Takvim ve Etkinlik Ayrıntıları',
+        description:
+          'Her alanın kesin saatlerini burada görürsünüz. Notları, grup Sorumlusunu ve ekleyen Operatörü görmek için bir etkinliğe dokunun.',
+      },
+      {
+        target: 'views',
         title: 'Gün, Hafta ve Ay Görünümleri',
         description:
-          'Alanların ne zaman dolu veya boş olduğunu görmek için Gün, Hafta ve Ay sekmelerini (PC’de üstte, mobilde alt çubukta) kullanın.',
-        tip: 'Bugüne dönmek için istediğiniz zaman "Bugüne Git" düğmesine dokunun.',
+          'Tercih ettiğiniz görünüm için Gün, Hafta ve Ay arasında geçiş yapın (PC’de üstte, mobilde alt çubukta).',
       },
       {
-        title: 'Alan durumu ve hızlı filtreler',
+        target: 'operator-btn',
+        title: 'Operatör Girişi',
         description:
-          'Gün görünümünde hangi alanların (Giriş Salonu, Büyük Salon, Mutfak, Çalışma Salonu, Saha / Otopark) boş veya dolu olduğunu hemen görürsünüz.',
+          'Yalnızca yetkili operatörler kayıt ekleyebilir veya düzenleyebilir: adınız ve PIN kodunuzla buradan giriş yapın.',
       },
       {
-        title: 'Her etkinliğin tüm ayrıntıları',
+        target: 'lang-btn',
+        title: 'Dil Seçimi ve Rehber',
         description:
-          'Saatleri, kullanılan alanları, notları, grup Sorumlusunu ve kaydı ekleyen Operatörü görmek için herhangi bir etkinliğe dokunun.',
-      },
-      {
-        title: 'Operatör Alanı (yöneticiler için)',
-        description:
-          'Yalnızca yetkili operatörler kayıt ekleyebilir veya düzenleyebilir. "Operatör Girişi"ne tıklayıp adınızı ve PIN kodunu girin.',
-      },
-      {
-        title: '8 dilde her zaman yanınızda',
-        description:
-          'Üstteki bayrak menüsünden dili istediğiniz zaman değiştirebilirsiniz. Telefonda bu sayfayı Ana Ekrana ekleyerek App gibi kullanabilirsiniz!',
+          'Mevcut 8 dil arasında istediğiniz zaman geçiş yapın veya "Rehber" düğmesiyle bu rehberi yeniden açın.',
       },
     ],
   },
@@ -300,33 +421,49 @@ export const TUTORIAL_TRANSLATIONS: Record<Language, TutorialTranslations> = {
     skipTutorial: 'تخطي',
     next: 'التالي',
     prev: 'السابق',
-    finish: 'فهمت، لنبدأ!',
+    finish: 'إنهاء',
     steps: [
       {
-        title: 'استكشف اليوم والأسبوع والشهر',
+        target: 'status-strip',
+        title: 'صندوق حالة الأماكن',
         description:
-          'استخدم تبويبات اليوم والأسبوع والشهر (في الأعلى على الكمبيوتر، وفي الشريط السفلي على الهاتف) لمعرفة أوقات حجز القاعات.',
-        tip: 'اضغط على "الذهاب إلى اليوم" في أي وقت للعودة إلى تاريخ اليوم.',
+          'هنا ترى فوراً جميع الأماكن الخمسة وما إذا كانت متاحة أو محجوزة في اليوم المحدد. اضغط على أي مكان للتصفية!',
       },
       {
-        title: 'حالة الأماكن والتصفية السريعة',
+        target: 'today-btn',
+        title: 'التنقل وزر "الذهاب إلى اليوم"',
         description:
-          'في عرض اليوم ترى فوراً الأماكن المتاحة أو المحجوزة (قاعة المدخل، القاعة الكبرى، المطبخ، قاعة الدراسة، الملعب). اضغط على أي مكان للتصفية.',
+          'استخدم الأسهم للتنقل بين الأيام أو الأسابيع أو الأشهر، واضغط على "الذهاب إلى اليوم" للعودة فوراً إلى تاريخ اليوم.',
       },
       {
-        title: 'تفاصيل كاملة لكل نشاط',
+        target: 'filters',
+        title: 'البحث والتصفية السريعة',
         description:
-          'اضغط على أي نشاط في التقويم لعرض الأوقات والأماكن والملاحظات ومسؤول المجموعة والمشرف الذي أضاف الحجز.',
+          'ابحث عن مجموعة أو نشاط بالاسم، أو قم بتصفية التقويم حسب مكان معين أو مجموعة محددة.',
       },
       {
-        title: 'منطقة المشرفين (للمسؤولين)',
+        target: 'calendar-area',
+        title: 'التقويم وتفاصيل الأنشطة',
         description:
-          'يمكن للمشرفين المصرح لهم فقط إضافة أو تعديل الحجوزات. اضغط على "دخول المشرفين" وأدخل اسمك ورمز PIN.',
+          'هنا تظهر الأوقات الدقيقة لكل مكان. اضغط على أي نشاط لعرض الملاحظات ومسؤول المجموعة والمشرف الذي أضاف الحجز.',
       },
       {
-        title: 'دائماً معك بـ 8 لغات',
+        target: 'views',
+        title: 'طرق العرض: اليوم والأسبوع والشهر',
         description:
-          'يمكنك تغيير اللغة في أي وقت من قائمة الأعلام في الأعلى. وعلى الهاتف يمكنك إضافته إلى الشاشة الرئيسية كتطبيق!',
+          'بدّل بين عرض اليوم والأسبوع والشهر (في الأعلى على الكمبيوتر، وفي الشريط السفلي على الهاتف).',
+      },
+      {
+        target: 'operator-btn',
+        title: 'دخول المشرفين',
+        description:
+          'يمكن للمشرفين المصرح لهم فقط إضافة أو تعديل الحجوزات: سجّل الدخول هنا باسمك ورمز PIN.',
+      },
+      {
+        target: 'lang-btn',
+        title: 'تغيير اللغة والدليل',
+        description:
+          'بدّل اللغة في أي وقت بين اللغات الثماني المتاحة، أو أعد فتح هذا الدليل عبر زر "دليل".',
       },
     ],
   },

@@ -1,18 +1,7 @@
-import React, { useState } from 'react';
-import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Church,
-  Eye,
-  Filter,
-  Globe,
-  Lock,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Church, Sparkles, X } from 'lucide-react';
 import { LANGUAGE_OPTIONS } from '../i18n/translations';
-import { TUTORIAL_TRANSLATIONS } from '../i18n/tutorialTranslations';
+import { TUTORIAL_TRANSLATIONS, TourTargetId } from '../i18n/tutorialTranslations';
 import { Language } from '../types';
 import { FlagSvg } from './LanguageSelector';
 
@@ -23,7 +12,23 @@ interface OnboardingModalProps {
   onFinish: () => void;
 }
 
-const STEP_ICONS = [CalendarDays, Filter, Eye, Lock, Globe];
+interface RectBox {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+function findVisibleTarget(targetId: TourTargetId): HTMLElement | null {
+  const candidates = Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${targetId}"]`));
+  for (const el of candidates) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      return el;
+    }
+  }
+  return null;
+}
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   lang,
@@ -32,8 +37,55 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   onFinish,
 }) => {
   const [stepIndex, setStepIndex] = useState<number>(startAtLanguageStep ? -1 : 0);
+  const [targetRect, setTargetRect] = useState<RectBox | null>(null);
+
   const tt = TUTORIAL_TRANSLATIONS[lang];
   const totalSteps = tt.steps.length;
+  const currentStep = stepIndex >= 0 ? tt.steps[stepIndex] : null;
+
+  const measureTarget = () => {
+    if (!currentStep) {
+      setTargetRect(null);
+      return;
+    }
+    const el = findVisibleTarget(currentStep.target);
+    if (!el) {
+      setTargetRect(null);
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    setTargetRect({
+      top: Math.max(4, r.top - pad),
+      left: Math.max(4, r.left - pad),
+      width: Math.min(window.innerWidth - 8, r.width + pad * 2),
+      height: r.height + pad * 2,
+    });
+  };
+
+  useLayoutEffect(() => {
+    if (!currentStep) return;
+    const el = findVisibleTarget(currentStep.target);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    }
+    const t1 = window.setTimeout(measureTarget, 80);
+    const t2 = window.setTimeout(measureTarget, 340);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [stepIndex, lang]);
+
+  useEffect(() => {
+    if (stepIndex < 0) return;
+    window.addEventListener('resize', measureTarget);
+    window.addEventListener('scroll', measureTarget, true);
+    return () => {
+      window.removeEventListener('resize', measureTarget);
+      window.removeEventListener('scroll', measureTarget, true);
+    };
+  }, [stepIndex]);
 
   if (stepIndex === -1) {
     return (
@@ -82,65 +134,69 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     );
   }
 
-  const currentStep = tt.steps[stepIndex];
-  const StepIcon = STEP_ICONS[stepIndex] ?? Sparkles;
+  if (!currentStep) return null;
   const isLast = stepIndex === totalSteps - 1;
 
+  // Decide tooltip vertical placement: below target if space permits, else above, or pinned nicely on mobile
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+  const isMobile = vw <= 768;
+
+  let tooltipStyle: React.CSSProperties = {};
+  if (isMobile) {
+    const targetInBottomHalf = targetRect ? targetRect.top + targetRect.height / 2 > vh * 0.48 : false;
+    tooltipStyle = targetInBottomHalf
+      ? { top: 16, left: 12, right: 12 }
+      : { bottom: 16, left: 12, right: 12 };
+  } else if (targetRect) {
+    const spaceBelow = vh - (targetRect.top + targetRect.height);
+    const showBelow = spaceBelow >= 220 || targetRect.top < 210;
+    const clampedLeft = Math.max(16, Math.min(vw - 416, targetRect.left));
+    tooltipStyle = showBelow
+      ? { top: Math.min(vh - 230, targetRect.top + targetRect.height + 14), left: clampedLeft, width: 396 }
+      : { bottom: Math.min(vh - 230, vh - targetRect.top + 14), left: clampedLeft, width: 396 };
+  } else {
+    tooltipStyle = { top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 396 };
+  }
+
   return (
-    <div className="modal-backdrop" onClick={onFinish}>
-      <div className="modal-card" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                background: 'var(--terracotta-soft)',
-                color: 'var(--terracotta)',
-                display: 'grid',
-                placeItems: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <StepIcon size={20} />
+    <div className="spotlight-layer" onClick={onFinish}>
+      {targetRect && (
+        <div
+          className="spotlight-ring"
+          style={{
+            top: targetRect.top,
+            left: targetRect.left,
+            width: targetRect.width,
+            height: targetRect.height,
+          }}
+        />
+      )}
+
+      <div
+        className="spotlight-tooltip"
+        style={tooltipStyle}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 8 }}>
+          <div>
+            <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--terracotta)' }}>
+              {stepIndex + 1} / {totalSteps}
             </div>
-            <div>
-              <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--terracotta)' }}>
-                {stepIndex + 1} / {totalSteps}
-              </div>
-              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.22rem' }}>
-                {currentStep.title}
-              </h2>
-            </div>
+            <h3 style={{ margin: '2px 0 0', fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>
+              {currentStep.title}
+            </h3>
           </div>
           <button type="button" className="icon-btn" onClick={onFinish} aria-label={tt.skipTutorial}>
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        <div className="tutorial-step-box">
-          <p style={{ margin: 0, fontSize: '0.95rem', lineHeight: 1.55, color: 'var(--ink-primary)' }}>
-            {currentStep.description}
-          </p>
-          {currentStep.tip && (
-            <div
-              style={{
-                marginTop: 12,
-                padding: '10px 12px',
-                borderRadius: 'var(--radius-sm)',
-                background: 'var(--ochre-soft)',
-                fontSize: '0.84rem',
-                fontWeight: 600,
-                color: 'var(--ink-primary)',
-              }}
-            >
-              {currentStep.tip}
-            </div>
-          )}
-        </div>
+        <p style={{ margin: '0 0 14px', fontSize: '0.9rem', lineHeight: 1.5, color: 'var(--ink-secondary)' }}>
+          {currentStep.description}
+        </p>
 
-        <div className="tutorial-dots" aria-hidden="true">
+        <div className="tutorial-dots" style={{ margin: '0 0 14px' }} aria-hidden="true">
           {tt.steps.map((_, idx) => (
             <span key={idx} className={`tutorial-dot ${idx === stepIndex ? 'active' : ''}`} />
           ))}

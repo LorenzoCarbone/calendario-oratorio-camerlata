@@ -309,7 +309,7 @@ export function App() {
           </div>
 
           <div className="header-controls">
-            <nav className="nav-tabs desktop-nav-tabs" aria-label="Views">
+            <nav className="nav-tabs desktop-nav-tabs" data-tour="views" aria-label="Views">
               <button
                 type="button"
                 className={`nav-tab ${viewMode === 'day' ? 'active' : ''}`}
@@ -346,17 +346,22 @@ export function App() {
               )}
             </nav>
 
-            <LanguageSelector lang={lang} onChange={handleLanguageChange} />
+            <div data-tour="lang-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <LanguageSelector lang={lang} onChange={handleLanguageChange} />
 
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setOnboardingMode('manual')}
-              title={tt.helpButton}
-            >
-              <HelpCircle size={15} />
-              <span>{tt.helpButton}</span>
-            </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  setViewMode('day');
+                  setOnboardingMode('manual');
+                }}
+                title={tt.helpButton}
+              >
+                <HelpCircle size={15} />
+                <span>{tt.helpButton}</span>
+              </button>
+            </div>
 
             {installPrompt && (
               <button
@@ -373,6 +378,7 @@ export function App() {
               <button
                 type="button"
                 className="btn-secondary"
+                data-tour="operator-btn"
                 onClick={() => setShowOperatorLogin(true)}
               >
                 <Lock size={14} />
@@ -427,7 +433,7 @@ export function App() {
             />
 
             <div className="calendar-toolbar">
-              <div className="date-nav-group">
+              <div className="date-nav-group" data-tour="today-btn">
                 <div className="date-nav-arrows">
                   <button
                     type="button"
@@ -459,7 +465,7 @@ export function App() {
                 <h2 className="current-date-heading">{renderDateHeading()}</h2>
               </div>
 
-              <div className="filter-bar">
+              <div className="filter-bar" data-tour="filters">
                 <div className="search-input-wrap">
                   <Search size={15} />
                   <input
@@ -580,7 +586,7 @@ export function App() {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+      <nav className="mobile-bottom-nav" data-tour="views" aria-label="Mobile navigation">
         <button
           type="button"
           className={`mobile-bottom-btn ${viewMode === 'day' ? 'active' : ''}`}
@@ -607,6 +613,7 @@ export function App() {
         </button>
         <button
           type="button"
+          data-tour="operator-btn"
           className={`mobile-bottom-btn ${viewMode === 'manage' ? 'active' : ''}`}
           onClick={() => {
             if (isOperator) {

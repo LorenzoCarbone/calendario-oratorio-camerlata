@@ -87,7 +87,7 @@ export const LiveStatusStrip: React.FC<LiveStatusStripProps> = ({
   dayBookings.forEach((b) => b.spaceIds.forEach((id) => occupiedSpaceSet.add(id)));
 
   return (
-    <section className="status-strip" aria-label={t.status.viewedDayTitle}>
+    <section className="status-strip" data-tour="status-strip" aria-label={t.status.viewedDayTitle}>
       <div className="status-strip-header">
         <div className="status-strip-title">
           <span className="live-dot" />
