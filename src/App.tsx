@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Calendar,
   CalendarCheck2,
   CalendarDays,
   CalendarRange,
@@ -7,6 +8,7 @@ import {
   ChevronRight,
   Church,
   Download,
+  Filter,
   HelpCircle,
   LayoutGrid,
   Lock,
@@ -109,6 +111,7 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [spaceFilter, setSpaceFilter] = useState<SpaceId | 'all'>('all');
   const [groupFilter, setGroupFilter] = useState<string>('all');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [detailOccurrence, setDetailOccurrence] = useState<BookingOccurrence | null>(null);
   const [formModalInitial, setFormModalInitial] = useState<BookingFormInitial | null>(null);
@@ -214,6 +217,8 @@ export function App() {
   }, [bookings, spaceFilter, groupFilter, searchQuery, groupMap]);
 
   const selectedDateIso = formatISODate(selectedDate);
+  const isOnToday = viewMode === 'day' && selectedDateIso === formatISODate(new Date());
+  const hasActiveFilters = Boolean(searchQuery || spaceFilter !== 'all' || groupFilter !== 'all');
 
   const handleNavigate = (dir: -1 | 1) => {
     if (viewMode === 'day') {
@@ -500,22 +505,47 @@ export function App() {
 
                 <button
                   type="button"
-                  className="btn-today"
+                  className={`btn-today ${isOnToday ? 'is-on-today' : ''}`}
                   onClick={handleGoToToday}
                 >
                   <CalendarCheck2 size={15} />
-                  {t.actions.goToToday}
+                  {isOnToday ? t.actions.today : t.actions.goToToday}
                 </button>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  {viewMode === 'day' && selectedDateIso === formatISODate(new Date()) && (
-                    <span className="today-badge">{t.actions.today}</span>
-                  )}
-                  <h2 className="current-date-heading">{renderDateHeading()}</h2>
-                </div>
+                <label className="date-picker-trigger" title={t.form.date}>
+                  <Calendar size={16} color="var(--terracotta)" />
+                  <h2 className="current-date-heading" style={{ fontSize: '1.08rem' }}>
+                    {renderDateHeading()}
+                  </h2>
+                  <input
+                    type="date"
+                    className="date-picker-hidden-input"
+                    value={selectedDateIso}
+                    onChange={(e) => {
+                      if (e.target.value) {
+                        setSelectedDate(parseISODate(e.target.value));
+                      }
+                    }}
+                    aria-label={t.form.date}
+                  />
+                </label>
+
+                {viewMode !== 'day' && (
+                  <button
+                    type="button"
+                    className={`btn-secondary mobile-filter-toggle ${hasActiveFilters ? 'selected' : ''}`}
+                    onClick={() => setMobileFiltersOpen((o) => !o)}
+                  >
+                    <Filter size={14} />
+                    <span>{t.filters.title}</span>
+                  </button>
+                )}
               </div>
 
-              <div className="filter-bar" data-tour="filters">
+              <div
+                className={`filter-bar ${!mobileFiltersOpen ? 'mobile-collapsed' : ''}`}
+                data-tour="filters"
+              >
                 <div className="search-input-wrap">
                   <Search size={15} />
                   <input

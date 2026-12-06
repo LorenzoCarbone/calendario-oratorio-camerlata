@@ -48,6 +48,8 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 button,
@@ -418,22 +420,42 @@ textarea {
   transition: all 0.14s ease;
 }
 
-.btn-today:hover {
+.btn-today:hover,
+.btn-today.is-on-today {
   background: var(--terracotta);
+  border-color: var(--terracotta);
   color: #fff;
 }
 
-.today-badge {
+.date-picker-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  background: var(--terracotta);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 10px;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-warm);
   border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.date-picker-trigger:hover {
+  border-color: var(--terracotta);
+  background: #fff;
+}
+
+.date-picker-hidden-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.mobile-filter-toggle {
+  display: none;
 }
 
 .time-select-pair {
@@ -1468,6 +1490,23 @@ textarea {
 }
 
 @media (max-width: 768px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .top-header {
+    position: relative;
+    flex-shrink: 0;
+  }
+
   .top-header-inner,
   .main-container {
     padding-left: 14px;
@@ -1475,7 +1514,12 @@ textarea {
   }
 
   .main-container {
-    padding-bottom: 86px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 24px;
   }
 
   .desktop-nav-tabs {
@@ -1486,11 +1530,23 @@ textarea {
     display: none;
   }
 
-  /* On mobile Day View, hide the duplicate top status strip, filter bar, and bottom summary list for one clean view */
-  .day-view-active .status-strip,
-  .day-view-active .filter-bar,
-  .day-summary-card {
+  /* On mobile, keep views super clean: hide top status/filter strip (Week/Month use compact collapsible filter bar) */
+  .status-strip,
+  .day-summary-card,
+  .day-view-active .filter-bar {
     display: none;
+  }
+
+  .mobile-filter-toggle {
+    display: inline-flex;
+  }
+
+  .filter-bar.mobile-collapsed {
+    display: none;
+  }
+
+  .filter-bar {
+    width: 100%;
   }
 
   .mobile-only-day-cards {
@@ -1504,6 +1560,15 @@ textarea {
 
   .week-day-col {
     min-height: auto;
+  }
+
+  .search-input-wrap {
+    width: 100%;
+  }
+
+  .search-input-wrap .input-pill,
+  .select-pill {
+    max-width: 100%;
   }
 
   .search-input-wrap .input-pill {
@@ -1529,17 +1594,13 @@ textarea {
   .mobile-bottom-nav {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    position: relative;
+    flex-shrink: 0;
     z-index: 40;
     background: #ffffff;
     border-top: 1px solid var(--border-warm);
     box-shadow: 0 -2px 12px rgba(44, 36, 32, 0.08);
     padding: 6px 4px env(safe-area-inset-bottom, 6px);
-    transform: translateZ(0);
-    will-change: transform;
   }
 
   .modal-backdrop {
