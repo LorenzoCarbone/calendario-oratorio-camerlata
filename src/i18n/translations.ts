@@ -47,6 +47,8 @@ export interface Translations {
     operatorLogout: string;
     unlock: string;
     installApp: string;
+    share: string;
+    linkCopied: string;
   };
   spaces: Record<SpaceId, { name: string; short: string; area: string }>;
   filters: {
@@ -187,6 +189,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'Esci Operatore',
       unlock: 'Entra come Operatore',
       installApp: 'Installa App',
+      share: 'Condividi',
+      linkCopied: 'Link copiato! Puoi incollarlo su WhatsApp.',
     },
     spaces: {
       'sala-ingresso': { name: "Sala d'ingresso", short: 'Ingresso', area: 'Piano Terra' },
@@ -332,6 +336,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'Exit Operator',
       unlock: 'Sign in as Operator',
       installApp: 'Install App',
+      share: 'Share',
+      linkCopied: 'Link copied to clipboard!',
     },
     spaces: {
       'sala-ingresso': { name: 'Entrance Hall', short: 'Entrance', area: 'Ground Floor' },
@@ -477,6 +483,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'Quitter Opérateur',
       unlock: 'Entrer comme Opérateur',
       installApp: "Installer l'App",
+      share: 'Partager',
+      linkCopied: 'Lien copié !',
     },
     spaces: {
       'sala-ingresso': { name: "Hall d'entrée", short: 'Entrée', area: 'Rez-de-chaussée' },
@@ -622,6 +630,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'Salir Operador',
       unlock: 'Entrar como Operador',
       installApp: 'Instalar App',
+      share: 'Compartir',
+      linkCopied: '¡Enlace copiado!',
     },
     spaces: {
       'sala-ingresso': { name: 'Sala de Entrada', short: 'Entrada', area: 'Planta Baja' },
@@ -767,6 +777,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'Lumabas',
       unlock: 'Pumasok bilang Operator',
       installApp: 'I-install ang App',
+      share: 'Ibahagi',
+      linkCopied: 'Nakopya ang link!',
     },
     spaces: {
       'sala-ingresso': { name: 'Bulwagang Pasukan', short: 'Pasukan', area: 'Unang Palapag' },
@@ -912,6 +924,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'පිටවන්න',
       unlock: 'ක්‍රියාකරු ලෙස පිවිසෙන්න',
       installApp: 'App ස්ථාපනය',
+      share: 'බෙදාගන්න',
+      linkCopied: 'සබැඳිය පිටපත් කරන ලදී!',
     },
     spaces: {
       'sala-ingresso': { name: 'පිවිසුම් ශාලාව', short: 'පිවිසුම', area: 'බිම් මහල' },
@@ -1057,6 +1071,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'Çıkış',
       unlock: 'Operatör Olarak Gir',
       installApp: 'Uygulamayı Yükle',
+      share: 'Paylaş',
+      linkCopied: 'Bağlantı kopyalandı!',
     },
     spaces: {
       'sala-ingresso': { name: 'Giriş Salonu', short: 'Giriş', area: 'Zemin Kat' },
@@ -1202,6 +1218,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operatorLogout: 'خروج',
       unlock: 'دخول كمشرف',
       installApp: 'تثبيت التطبيق',
+      share: 'مشاركة',
+      linkCopied: 'تم نسخ الرابط!',
     },
     spaces: {
       'sala-ingresso': { name: 'قاعة المدخل', short: 'المدخل', area: 'الطابق الأرضي' },

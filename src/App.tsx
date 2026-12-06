@@ -14,6 +14,7 @@ import {
   Plus,
   Search,
   Settings2,
+  Share2,
   X,
 } from 'lucide-react';
 import { BookingDetailModal } from './components/BookingDetailModal';
@@ -65,6 +66,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 const ONBOARDED_KEY = 'oratorio_camerlata_onboarded_v1';
 const LANG_KEY = 'oratorio_camerlata_lang_v1';
+const OPERATOR_SESSION_KEY = 'oratorio_camerlata_is_operator_v1';
 
 export function App() {
   const [lang, setLang] = useState<Language>(() => {
@@ -90,7 +92,13 @@ export function App() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loaded, setLoaded] = useState(false);
 
-  const [isOperator, setIsOperator] = useState(false);
+  const [isOperator, setIsOperator] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(OPERATOR_SESSION_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [operatorName, setOperatorName] = useState<string>(() => getStoredOperatorName());
   const [operatorPin, setOperatorPin] = useState<string>(() => getStoredOperatorPin());
   const [showOperatorLogin, setShowOperatorLogin] = useState(false);
@@ -124,6 +132,28 @@ export function App() {
     setOnboardingMode('none');
     try {
       localStorage.setItem(ONBOARDED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t.appTitle,
+          text: `${t.appTitle} — ${t.appSubtitle}`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setToastMsg(t.actions.linkCopied);
     } catch {
       // ignore
     }
@@ -361,6 +391,16 @@ export function App() {
                 <HelpCircle size={15} />
                 <span>{tt.helpButton}</span>
               </button>
+
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleShare}
+                title={t.actions.share}
+              >
+                <Share2 size={15} />
+                <span>{t.actions.share}</span>
+              </button>
             </div>
 
             {installPrompt && (
@@ -406,6 +446,11 @@ export function App() {
                   className="btn-ghost"
                   onClick={() => {
                     setIsOperator(false);
+                    try {
+                      localStorage.removeItem(OPERATOR_SESSION_KEY);
+                    } catch {
+                      // ignore
+                    }
                     if (viewMode === 'manage') setViewMode('day');
                   }}
                   title={t.actions.operatorLogout}
@@ -684,6 +729,11 @@ export function App() {
             setOperatorName(name);
             setStoredOperatorName(name);
             setIsOperator(true);
+            try {
+              localStorage.setItem(OPERATOR_SESSION_KEY, '1');
+            } catch {
+              // ignore
+            }
             setShowOperatorLogin(false);
           }}
           onClose={() => setShowOperatorLogin(false)}

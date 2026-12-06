@@ -150,10 +150,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
   let tooltipStyle: React.CSSProperties = {};
   if (isMobile) {
-    const targetInBottomHalf = targetRect ? targetRect.top + targetRect.height / 2 > vh * 0.48 : false;
-    tooltipStyle = targetInBottomHalf
-      ? { top: 16, left: 12, right: 12 }
-      : { bottom: 16, left: 12, right: 12 };
+    // Always stay calmly above the mobile bottom bar so it never jumps around
+    tooltipStyle = { bottom: 84, left: 12, right: 12 };
   } else if (targetRect) {
     const spaceBelow = vh - (targetRect.top + targetRect.height);
     const showBelow = spaceBelow >= 220 || targetRect.top < 210;
