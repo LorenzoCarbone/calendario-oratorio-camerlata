@@ -856,12 +856,34 @@ textarea {
 .mobile-space-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-warm);
-  border-radius: var(--radius-md);
-  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.mobile-space-card.is-free {
+  border-color: rgba(62, 123, 82, 0.25);
+}
+
+.mobile-space-card.is-busy {
+  border-color: rgba(200, 90, 50, 0.3);
+}
+
+.mobile-booking-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-warm);
+  border-left: 5px solid;
+  background: var(--bg-page);
+  cursor: pointer;
+  text-align: left;
 }
 
 .mobile-space-card-header {
@@ -1394,8 +1416,16 @@ textarea {
     display: none;
   }
 
+  /* On mobile Day View, hide the duplicate top status strip, filter bar, and bottom summary list for one clean view */
+  .day-view-active .status-strip,
+  .day-view-active .filter-bar,
+  .day-summary-card {
+    display: none;
+  }
+
   .mobile-only-day-cards {
     display: flex;
+    gap: 12px;
   }
 
   .week-grid {

@@ -418,7 +418,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="main-container">
+      <main className={`main-container ${viewMode === 'day' ? 'day-view-active' : ''}`}>
         {viewMode !== 'manage' && (
           <>
             <LiveStatusStrip

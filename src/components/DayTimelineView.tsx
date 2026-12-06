@@ -129,56 +129,91 @@ export const DayTimelineView: React.FC<DayTimelineViewProps> = ({
         </div>
       </div>
 
-      {/* Mobile Space-by-Space Cards */}
+      {/* Mobile Space-by-Space Cards (Unified, Boomer-friendly) */}
       <div className="mobile-only-day-cards">
         {visibleSpaces.map((space) => {
           const spaceInfo = t.spaces[space.id];
           const spaceBookings = dayBookings.filter((b) => b.spaceIds.includes(space.id));
+          const isOccupied = spaceBookings.length > 0;
           return (
-            <div key={space.id} className="mobile-space-card">
+            <div key={space.id} className={`mobile-space-card ${isOccupied ? 'is-busy' : 'is-free'}`}>
               <div className="mobile-space-card-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <SpaceIcon iconName={space.iconName} size={17} color={space.accentColor} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 10,
+                      background: space.softBg,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <SpaceIcon iconName={space.iconName} size={18} color={space.accentColor} />
+                  </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{spaceInfo.name}</div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--ink-muted)' }}>{spaceInfo.area}</div>
+                    <div style={{ fontWeight: 700, fontSize: '1.02rem', color: 'var(--ink-primary)' }}>
+                      {spaceInfo.name}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>{spaceInfo.area}</div>
                   </div>
                 </div>
-                {isOperator && (
-                  <button
-                    type="button"
-                    className="btn-ghost"
-                    style={{ padding: '4px 10px', fontSize: '0.78rem' }}
-                    onClick={() => onQuickSlotClick(space.id, 16)}
-                  >
-                    <Plus size={14} />
-                  </button>
-                )}
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span className={isOccupied ? 'space-badge-busy' : 'space-badge-free'} style={{ fontSize: '0.74rem', padding: '4px 10px' }}>
+                    {isOccupied ? t.status.occupiedDay : t.status.freeDay}
+                  </span>
+                  {isOperator && (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ padding: '5px 9px', fontSize: '0.78rem' }}
+                      onClick={() => onQuickSlotClick(space.id, 16)}
+                      aria-label={t.actions.newBooking}
+                    >
+                      <Plus size={15} />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {spaceBookings.length === 0 ? (
-                <div style={{ fontSize: '0.82rem', color: 'var(--sage)', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.86rem', color: 'var(--sage)', fontWeight: 600, paddingLeft: 46 }}>
                   {t.status.freeAllDay}
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
                   {spaceBookings.map((b) => {
                     const grp = groupMap.get(b.groupId);
                     return (
-                      <div
+                      <button
                         key={b.id}
-                        className="week-booking-pill"
+                        type="button"
+                        className="mobile-booking-row"
                         style={{ borderLeftColor: grp?.color ?? '#C85A32' }}
                         onClick={() => onSelectBooking(b)}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
-                          <span>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%' }}>
+                          <span style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--ink-primary)' }}>
+                            <Clock size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
                             {b.startTime} – {b.endTime}
                           </span>
-                          <span style={{ color: grp?.color ?? '#C85A32' }}>{grp?.name}</span>
+                          <span className="group-chip" style={{ background: grp?.color ?? '#C85A32', fontSize: '0.72rem' }}>
+                            {grp?.name}
+                          </span>
                         </div>
-                        <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: 2 }}>{b.title}</div>
-                      </div>
+                        <div style={{ fontWeight: 700, fontSize: '0.96rem', color: 'var(--ink-primary)', textAlign: 'left' }}>
+                          {b.title}
+                        </div>
+                        {(b.contactName || b.createdBy) && (
+                          <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)', textAlign: 'left' }}>
+                            {b.contactName ? `${t.labels.contact}: ${b.contactName}` : ''}
+                            {b.contactName && b.createdBy ? ' · ' : ''}
+                            {b.createdBy ? `${t.operator.createdByLabel}: ${b.createdBy}` : ''}
+                          </div>
+                        )}
+                      </button>
                     );
                   })}
                 </div>
