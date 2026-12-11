@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
   CalendarCheck2,
@@ -117,6 +117,7 @@ export function App() {
   const [formModalInitial, setFormModalInitial] = useState<BookingFormInitial | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; time: number; blocked: boolean } | null>(null);
 
   const t = TRANSLATIONS[lang];
   const tt = TUTORIAL_TRANSLATIONS[lang];
@@ -228,6 +229,50 @@ export function App() {
     } else if (viewMode === 'month') {
       setSelectedDate((d) => addMonths(d, dir));
     }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (viewMode === 'manage' || onboardingMode !== 'none' || detailOccurrence || formModalInitial || showOperatorLogin) {
+      swipeStartRef.current = null;
+      return;
+    }
+    if (e.touches.length !== 1) {
+      swipeStartRef.current = null;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    const isBlocked = Boolean(
+      target?.closest('input, select, textarea, .timeline-scroll')
+    );
+    const touch = e.touches[0];
+    swipeStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      time: Date.now(),
+      blocked: isBlocked,
+    };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || start.blocked || e.changedTouches.length !== 1) return;
+
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const dt = Date.now() - start.time;
+
+    // Boomer-friendly calibration: require clear, intentional horizontal swipe
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    if (dt > 600 || absX < 75 || absY > 55 || absX < absY * 1.8) {
+      return;
+    }
+
+    const isRtl = currentLangOpt.dir === 'rtl';
+    const goNext = isRtl ? dx > 0 : dx < 0;
+    handleNavigate(goNext ? 1 : -1);
   };
 
   const handleGoToToday = () => {
@@ -468,7 +513,11 @@ export function App() {
         </div>
       </header>
 
-      <main className={`main-container ${viewMode === 'day' ? 'day-view-active' : ''}`}>
+      <main
+        className={`main-container ${viewMode === 'day' ? 'day-view-active' : ''}`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {viewMode !== 'manage' && (
           <>
             <LiveStatusStrip
