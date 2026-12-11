@@ -1666,10 +1666,9 @@ textarea {
     position: relative;
     flex-shrink: 0;
     z-index: 40;
-    background: var(--ink-primary);
-    border-top: 2px solid var(--terracotta);
-    box-shadow: 0 -4px 16px rgba(44, 36, 32, 0.18);
-    padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+    background: var(--terracotta);
+    box-shadow: 0 -2px 10px rgba(200, 90, 50, 0.22);
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
   }
 
   .modal-backdrop {
@@ -1688,21 +1687,21 @@ textarea {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 2px;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     background: transparent;
-    color: rgba(250, 246, 240, 0.72);
-    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 7px 4px;
+    padding: 5px 2px;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
   }
 
   .mobile-bottom-btn.active {
-    background: var(--terracotta);
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--terracotta);
   }
 
   .toast-banner {
