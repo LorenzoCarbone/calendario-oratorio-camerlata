@@ -118,6 +118,11 @@ export function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number; time: number; blocked: boolean } | null>(null);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [slideAnim, setSlideAnim] = useState<{ key: number; dir: 'next' | 'prev' | 'none' }>({
+    key: 0,
+    dir: 'none',
+  });
 
   const t = TRANSLATIONS[lang];
   const tt = TUTORIAL_TRANSLATIONS[lang];
@@ -222,6 +227,9 @@ export function App() {
   const hasActiveFilters = Boolean(searchQuery || spaceFilter !== 'all' || groupFilter !== 'all');
 
   const handleNavigate = (dir: -1 | 1) => {
+    const isRtl = currentLangOpt.dir === 'rtl';
+    const visualDir = isRtl ? (dir === 1 ? 'prev' : 'next') : dir === 1 ? 'next' : 'prev';
+    setSlideAnim((prev) => ({ key: prev.key + 1, dir: visualDir }));
     if (viewMode === 'day') {
       setSelectedDate((d) => addDays(d, dir));
     } else if (viewMode === 'week') {
@@ -253,7 +261,27 @@ export function App() {
     };
   };
 
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const start = swipeStartRef.current;
+    if (!start || start.blocked || e.touches.length !== 1) return;
+
+    const touch = e.touches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+
+    // Only show subtle horizontal drag feedback when clearly swiping horizontally
+    if (absX > 18 && absX > absY * 1.6) {
+      const clamped = Math.max(-42, Math.min(42, dx * 0.35));
+      setDragOffsetX(clamped);
+    } else if (absY > 20) {
+      setDragOffsetX(0);
+    }
+  };
+
   const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    setDragOffsetX(0);
     const start = swipeStartRef.current;
     swipeStartRef.current = null;
     if (!start || start.blocked || e.changedTouches.length !== 1) return;
@@ -516,7 +544,9 @@ export function App() {
       <main
         className={`main-container ${viewMode === 'day' ? 'day-view-active' : ''}`}
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => setDragOffsetX(0)}
       >
         {viewMode !== 'manage' && (
           <>
@@ -664,47 +694,65 @@ export function App() {
           </>
         )}
 
-        {viewMode === 'day' && (
-          <DayTimelineView
-            t={t}
-            dateIso={selectedDateIso}
-            bookings={filteredBookings}
-            groups={groups}
-            selectedSpaceFilter={spaceFilter}
-            isOperator={isOperator}
-            onSelectBooking={setDetailOccurrence}
-            onQuickSlotClick={handleQuickSlotClick}
-          />
-        )}
+        {viewMode !== 'manage' && (
+          <div
+            key={slideAnim.key}
+            className={`calendar-slide-stage ${
+              slideAnim.dir === 'next'
+                ? 'slide-from-right'
+                : slideAnim.dir === 'prev'
+                ? 'slide-from-left'
+                : ''
+            }`}
+            style={
+              dragOffsetX !== 0
+                ? { transform: `translateX(${dragOffsetX}px)`, transition: 'none' }
+                : undefined
+            }
+          >
+            {viewMode === 'day' && (
+              <DayTimelineView
+                t={t}
+                dateIso={selectedDateIso}
+                bookings={filteredBookings}
+                groups={groups}
+                selectedSpaceFilter={spaceFilter}
+                isOperator={isOperator}
+                onSelectBooking={setDetailOccurrence}
+                onQuickSlotClick={handleQuickSlotClick}
+              />
+            )}
 
-        {viewMode === 'week' && (
-          <WeekView
-            t={t}
-            lang={lang}
-            anchorDate={selectedDate}
-            bookings={filteredBookings}
-            groups={groups}
-            onSelectDay={(iso) => {
-              setSelectedDate(parseISODate(iso));
-              setViewMode('day');
-            }}
-            onSelectBooking={setDetailOccurrence}
-          />
-        )}
+            {viewMode === 'week' && (
+              <WeekView
+                t={t}
+                lang={lang}
+                anchorDate={selectedDate}
+                bookings={filteredBookings}
+                groups={groups}
+                onSelectDay={(iso) => {
+                  setSelectedDate(parseISODate(iso));
+                  setViewMode('day');
+                }}
+                onSelectBooking={setDetailOccurrence}
+              />
+            )}
 
-        {viewMode === 'month' && (
-          <MonthView
-            t={t}
-            lang={lang}
-            anchorDate={selectedDate}
-            bookings={filteredBookings}
-            groups={groups}
-            onSelectDay={(iso) => {
-              setSelectedDate(parseISODate(iso));
-              setViewMode('day');
-            }}
-            onSelectBooking={setDetailOccurrence}
-          />
+            {viewMode === 'month' && (
+              <MonthView
+                t={t}
+                lang={lang}
+                anchorDate={selectedDate}
+                bookings={filteredBookings}
+                groups={groups}
+                onSelectDay={(iso) => {
+                  setSelectedDate(parseISODate(iso));
+                  setViewMode('day');
+                }}
+                onSelectBooking={setDetailOccurrence}
+              />
+            )}
+          </div>
         )}
 
         {viewMode === 'manage' && isOperator && (
