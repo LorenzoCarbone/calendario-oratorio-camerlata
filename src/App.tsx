@@ -517,17 +517,31 @@ export function App() {
                   <h2 className="current-date-heading" style={{ fontSize: '1.08rem' }}>
                     {renderDateHeading()}
                   </h2>
-                  <input
-                    type="date"
-                    className="date-picker-hidden-input"
-                    value={selectedDateIso}
-                    onChange={(e) => {
-                      if (e.target.value) {
-                        setSelectedDate(parseISODate(e.target.value));
-                      }
-                    }}
-                    aria-label={t.form.date}
-                  />
+                  {viewMode === 'month' ? (
+                    <input
+                      type="month"
+                      className="date-picker-hidden-input"
+                      value={selectedDateIso.slice(0, 7)}
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          setSelectedDate(parseISODate(`${e.target.value}-01`));
+                        }
+                      }}
+                      aria-label={t.nav.month}
+                    />
+                  ) : (
+                    <input
+                      type="date"
+                      className="date-picker-hidden-input"
+                      value={selectedDateIso}
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          setSelectedDate(parseISODate(e.target.value));
+                        }
+                      }}
+                      aria-label={t.form.date}
+                    />
+                  )}
                 </label>
 
                 {viewMode !== 'day' && (
